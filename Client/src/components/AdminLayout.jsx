@@ -1,8 +1,23 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context.js';
 import BrandLogo from './BrandLogo.jsx';
 import { ArrowUpRightIcon, LogoutIcon } from './icons.jsx';
+
+const NAV_ITEMS = [
+  { to: '/admin', label: 'Tổng quan', end: true },
+  { to: '/admin/mon', label: 'Món' },
+  { to: '/admin/nhom-mon', label: 'Nhóm món' },
+];
+
+function navClass({ isActive }) {
+  return [
+    'inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold transition-colors',
+    isActive
+      ? 'border-brand-600 text-brand-700'
+      : 'border-transparent text-muted hover:border-brand-300 hover:text-brand-700',
+  ].join(' ');
+}
 
 /**
  * Khung khu quản trị (WBS 4.6): thanh trên cùng + nội dung, KHÔNG dùng header/footer
@@ -63,6 +78,16 @@ export default function AdminLayout() {
           </div>
         </div>
       </header>
+
+      <nav aria-label="Điều hướng quản trị" className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
 
       <main id="noi-dung-quan-tri" className="flex-1">
         <Outlet />

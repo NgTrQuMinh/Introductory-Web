@@ -214,3 +214,48 @@ export function LogoutIcon({ className }) {
     </Svg>
   );
 }
+
+export function PlusIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Svg>
+  );
+}
+
+export function PencilIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3l-1.2-1.2a2.1 2.1 0 0 0-3 0L4 15.8V20Z" />
+      <path d="m13.6 6.4 4 4" />
+    </Svg>
+  );
+}
+
+export function TrashIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7" />
+      <path d="M6.5 7l.8 12.1a1.6 1.6 0 0 0 1.6 1.4h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7" />
+      <path d="M10.5 11v5.5M13.5 11v5.5" />
+    </Svg>
+  );
+}
+
+export function SearchIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </Svg>
+  );
+}
+
+export function RefreshIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M20 11a8 8 0 1 0-.7 4.5" />
+      <path d="M20 4.5V11h-6.5" />
+    </Svg>
+  );
+}

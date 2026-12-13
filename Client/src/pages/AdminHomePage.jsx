@@ -51,21 +51,35 @@ export default function AdminHomePage() {
 
       <section
         aria-labelledby="quan-ly-noi-dung"
-        className="mt-8 rounded-lg border border-dashed border-brand-300 bg-brand-50 p-5 sm:p-6"
+        className="mt-8 rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6"
       >
         <h2 id="quan-ly-noi-dung" className="text-xl">
-          Quản lý nội dung đang được hoàn thiện
+          Quản lý menu
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Bước 4.7 sẽ thêm danh sách món, thêm/sửa/xoá món và nhóm món tại đây. Hiện tại bạn có thể
-          xem website công khai để kiểm tra dữ liệu đang hiển thị.
+          Thêm, sửa, xoá món và nhóm món. Thay đổi được lưu ngay vào cơ sở dữ liệu và hiện trên
+          website công khai.
         </p>
-        <Link
-          to="/"
-          className="mt-4 inline-flex min-h-11 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          Xem website công khai
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/admin/mon"
+            className="inline-flex min-h-11 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            Quản lý món
+          </Link>
+          <Link
+            to="/admin/nhom-mon"
+            className="inline-flex min-h-11 items-center rounded-md border border-line px-4 text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-700"
+          >
+            Quản lý nhóm món
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            Xem website công khai
+          </Link>
+        </div>
       </section>
     </section>
   );
