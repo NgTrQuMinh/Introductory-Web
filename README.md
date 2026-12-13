@@ -96,7 +96,9 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Địa chỉ, bản đồ nhúng `loading="lazy"`, giờ mở cửa 7 ngày và số điện thoại/Zalo/email lấy từ `config/site.js`.
 - Form 4 trường kiểm tra bằng `react-hook-form` + `zod`: tên 2–50, SĐT 8–12 số, email không bắt buộc, nội dung 10–1000; lỗi tiếng Việt hiện sau khi rời ô hoặc bấm gửi.
 - Có honeypot chống bot; nút gửi khoá + spinner khi đang gửi; thành công thì thay form bằng khối “Đã gửi tin nhắn!” + nút **Gửi tin khác**.
-- Form gọi `POST /api/contact`. API lưu tin nhắn là **WBS 5.1** nên hiện tại trang báo “Hệ thống nhận tin chưa sẵn sàng.” kèm link gọi/Zalo; phần giả lập thành công, 400, 429 đã kiểm bằng Chrome thật (55 check).
+- Form gọi `POST /api/contact`; API thật (WBS 5.1) kiểm tra lại bằng zod rồi lưu vào collection `messages`, trả `201`.
+- Chống spam: honeypot `website` (bot điền thì giả lập thành công, không ghi CSDL), rate limit **5 lượt / 10 phút / IP**, IP chỉ lưu dạng SHA-256 kèm salt (không lưu IP thô), `isRead` luôn do server đặt.
+- Lỗi `400` gắn đúng ô, `429` báo “Bạn gửi hơi nhanh”; tin đã lưu hiện trong Atlas nhưng **chưa có màn hình đọc tin trong admin** (thuộc việc sau).
 
 ### Khu quản trị
 
@@ -177,8 +179,8 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       │                   # AdminItems, AdminCategories, AdminNotFound, NotFound
 │       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
 │       ├── utils/          # format.js (giá, ngày giờ), openingHours.js, ui.js (lớp ô/nút),
-│       │                   # formErrors.js (gắn lỗi 400 vào ô)
-│       ├── validation/     # contact.js, login.js, admin-menu.js (schema zod)
+│       │                   # formErrors.js (gắn lỗi 400 vào ô), ipHash.js (băm IP liên hệ)
+│       ├── validation/     # contact.js, login.js, admin-menu.js (client)
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
@@ -187,13 +189,14 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
 │       ├── config/         # env.js, db.js
-│       ├── controller/     # health, auth, item, category
+│       ├── controller/     # health, auth, item, category, contact
 │       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # health, auth, item, category
-│       ├── services/       # auth.service.js, item.service.js, category.service.js
-│       ├── utils/          # ApiError, slugify, validators, token (JWT)
-│       ├── validation/     # schema zod cho auth/item/category
+│       ├── routes/         # health, auth, item, category, contact
+│       ├── services/       # auth.service.js, item.service.js, category.service.js,
+│       │                   # contact.service.js
+│       ├── utils/          # ApiError, slugify, validators, token (JWT), ipHash
+│       ├── validation/     # schema zod cho auth/item/category/contact
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
@@ -218,6 +221,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 | DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒 | 200 / 401 / 409 |
 | GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang      | 200             |
 | GET    | `/api/items/:slug`    | Chi tiết món theo slug                      | 200 / 404       |
+| POST   | `/api/contact`        | Gửi liên hệ, lưu vào `messages`             | 201 / 400 / 429 |
 | POST   | `/api/items`          | Thêm món 🔒                                 | 201 / 401       |
 | PUT    | `/api/items/:id`      | Sửa món 🔒                                  | 200 / 401       |
 | DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                         | 200 / 401       |
@@ -237,15 +241,15 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 
 ## Bảo mật
 
-| Lớp           | Đang bật                                                                  |
-| ------------- | ------------------------------------------------------------------------- |
-| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                      |
-| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                         |
-| Rate limit    | Đăng nhập 10 lượt/15 phút/IP, toàn API 600/15 phút (bỏ qua `/health`)     |
-| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                    |
-| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                |
-| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id |
-| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                           |
+| Lớp           | Đang bật                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                                               |
+| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                                                  |
+| Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`) |
+| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                             |
+| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                         |
+| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                          |
+| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                    |
 
 Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
 

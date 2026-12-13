@@ -33,6 +33,9 @@ const env = {
     .filter(Boolean),
   // Khoá ký JWT. Bắt buộc ở production; khi phát triển có thể để trống (dùng khoá tạm).
   jwtSecret: (process.env.JWT_SECRET || '').trim(),
+  // Salt riêng để băm IP chống spam liên hệ (không lưu IP thô). Đặt ở production;
+  // nếu trống thì dùng JWT_SECRET, cuối cùng mới đến hằng số chỉ dành cho máy dev.
+  contactIpSalt: (process.env.CONTACT_IP_SALT || '').trim(),
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Số hop proxy tin cậy (đặt khi chạy sau nginx/Cloudflare để rate limit đọc đúng IP)
