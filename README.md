@@ -54,16 +54,18 @@ npm run dev:client # chỉ chạy web
 
 ## Giao diện
 
-| Đường dẫn      | Trang              | Trạng thái                                 |
-| -------------- | ------------------ | ------------------------------------------ |
-| `/`            | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ) |
-| `/gioi-thieu`  | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
-| `/menu`        | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
-| `/lien-he`     | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)        |
-| `/admin/login` | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)          |
-| `/admin`       | Tổng quan quản trị | ✅ 4.6: bắt buộc đăng nhập, hiện phiên     |
-| `/admin/*`     | Màn hình quản trị  | 🔒 4.6 chặn truy cập; nội dung CRUD ở 4.7  |
-| `*`            | 404                | Đã có                                      |
+| Đường dẫn         | Trang              | Trạng thái                                 |
+| ----------------- | ------------------ | ------------------------------------------ |
+| `/`               | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ) |
+| `/gioi-thieu`     | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
+| `/menu`           | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
+| `/lien-he`        | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)        |
+| `/admin/login`    | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)          |
+| `/admin`          | Tổng quan quản trị | ✅ 4.6: bắt buộc đăng nhập, hiện phiên     |
+| `/admin/mon`      | Quản lý món        | ✅ 4.7: thêm, sửa, xoá mềm, hiện lại       |
+| `/admin/nhom-mon` | Quản lý nhóm món   | ✅ 4.7: CRUD nhóm, chặn xoá khi còn món    |
+| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; 4.7 đủ hai màn CRUD  |
+| `*`               | 404                | Đã có                                      |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
 
@@ -71,7 +73,7 @@ Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang �
 
 Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán (địa chỉ, SĐT, giờ mở cửa) ở `Client/src/config/site.js` — hiện là giá trị `[giả định]`, sẽ thay bằng API settings ở Phase 5.
 
-Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`, `docs/Frontend/4.4_Trang_Menu.md`, `docs/Frontend/4.5_Trang_Lien_he.md` và `docs/Frontend/4.6_Dang_nhap_admin.md`.
+Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`, `docs/Frontend/4.4_Trang_Menu.md`, `docs/Frontend/4.5_Trang_Lien_he.md`, `docs/Frontend/4.6_Dang_nhap_admin.md` và `docs/Frontend/4.7_Quan_ly_menu.md`.
 
 ### Nội dung trang chủ & Giới thiệu
 
@@ -104,7 +106,12 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Bất kỳ API nào trả `401` (token hết hạn/bị thu hồi sau khi đổi mật khẩu) đều tự đăng xuất trong tab hiện tại.
 - Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
 - Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
-- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) và nhắc các màn hình quản lý món/nhóm món thuộc **4.7**; mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
+- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang hai màn quản lý; mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
+- Thanh nav quản trị (Tổng quan · Món · Nhóm món) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
+- `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
+- Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
+- `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
+- Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa có upload ảnh hay sửa slug trong UI.
 
 ## Dữ liệu mẫu (dev)
 
@@ -158,16 +165,20 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   │   └── images/         # ảnh minh hoạ SVG (thay bằng ảnh thật của khách)
 │   └── src/
 │       ├── auth/           # AuthProvider (phiên JWT), ProtectedRoute, auth-context
-│       ├── components/     # AppShell, header/footer, MobileMenu, AdminLayout, FeaturedItems,
-│       │                   # MenuBrowser, MenuItemCard, ContactForm, OpeningHoursTable,
-│       │                   # OpeningStatus, LocationMap, AmenityIcon, BrandLogo, icons
+│       ├── components/     # AppShell, header/footer, MobileMenu, AdminLayout,
+│       │                   # AdminDialog/AdminConfirmDialog/AdminNotice, AdminItemForm,
+│       │                   # AdminCategoryForm, FeaturedItems, MenuBrowser, MenuItemCard,
+│       │                   # ContactForm, OpeningHoursTable, OpeningStatus, LocationMap,
+│       │                   # AmenityIcon, BrandLogo, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
-│       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang)
+│       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang),
+│       │                   # useAdminCatalogue.js (nạp nhóm + món cho trang quản trị)
 │       ├── pages/          # Home, About, Menu, Contact, AdminLogin, AdminHome,
-│       │                   # AdminNotFound, NotFound
+│       │                   # AdminItems, AdminCategories, AdminNotFound, NotFound
 │       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
-│       ├── utils/          # format.js (giá, ngày giờ), openingHours.js (giờ mở cửa)
-│       ├── validation/     # contact.js, login.js (schema zod)
+│       ├── utils/          # format.js (giá, ngày giờ), openingHours.js, ui.js (lớp ô/nút),
+│       │                   # formErrors.js (gắn lỗi 400 vào ô)
+│       ├── validation/     # contact.js, login.js, admin-menu.js (schema zod)
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens

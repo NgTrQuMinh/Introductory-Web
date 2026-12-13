@@ -12,6 +12,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 | `4.4_Trang_Menu.md` | 4.4 | Trang Menu từ API: tabs nhóm, lọc tại chỗ, thẻ món, nhóm rỗng ẩn, ảnh lazy + placeholder, 41 check CDP | ✅ v1.0 |
 | `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
 | `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP | ✅ v1.0 |
+| `4.7_Quan_ly_menu.md` | 4.7 | Admin CRUD món/nhóm món: danh sách + tìm/lọc, hộp thoại thêm/sửa, xoá mềm + hiện lại, chặn xoá nhóm còn món, 48 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 4
 
@@ -21,8 +22,8 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 4.3 Trang chủ + Giới thiệu (2 trang hoàn chỉnh)         ✅ xong (44/44 check)
 4.4 Trang Menu / Dịch vụ lấy dữ liệu từ API             ✅ xong (41/41 check)
 4.5 Trang Liên hệ: form + react-hook-form + zod         ✅ xong (55/55 check)
-4.6 Đăng nhập admin + bảo vệ route (JWT)              ✅ xong (60/60 check)
-4.7 Trang admin quản lý món / nhóm món (CRUD)           ⬜ tiếp theo
+4.6 Đăng nhập admin + bảo vệ route (JWT)                ✅ xong (60/60 check)
+4.7 Trang admin quản lý món / nhóm món (CRUD)           ✅ xong (48/48 check)
 ```
 
 ## Quy ước

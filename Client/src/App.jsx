@@ -17,6 +17,8 @@ const AdminLayout = lazy(() => import('./components/AdminLayout.jsx'));
 const AdminHomePage = lazy(() => import('./pages/AdminHomePage.jsx'));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.jsx'));
 const AdminNotFoundPage = lazy(() => import('./pages/AdminNotFoundPage.jsx'));
+const AdminItemsPage = lazy(() => import('./pages/AdminItemsPage.jsx'));
+const AdminCategoriesPage = lazy(() => import('./pages/AdminCategoriesPage.jsx'));
 
 function RouteFallback() {
   return (
@@ -41,8 +43,11 @@ function RouteFallback() {
  *   /menu          menu
  *   /lien-he       liên hệ
  *   /admin/login   đăng nhập quản trị (công khai)
+ *   /admin         tổng quan
+ *   /admin/mon     quản lý món (WBS 4.7)
+ *   /admin/nhom-mon quản lý nhóm món (WBS 4.7)
  *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
- * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6.
+ * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6; CRUD 4.7.
  */
 export default function App() {
   return (
@@ -63,6 +68,8 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminHomePage />} />
+                <Route path="mon" element={<AdminItemsPage />} />
+                <Route path="nhom-mon" element={<AdminCategoriesPage />} />
                 <Route path="*" element={<AdminNotFoundPage />} />
               </Route>
             </Route>

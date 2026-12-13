@@ -6,8 +6,8 @@ const TITLE = 'Không tìm thấy trang quản trị — Cà phê Nhà Gỗ';
 const DESCRIPTION = 'Đường dẫn quản trị chưa được xây dựng.';
 
 /**
- * Route con `/admin/*` chưa có (WBS 4.7 sẽ bổ sung màn hình quản lý món/nhóm món).
- * Vẫn nằm trong ProtectedRoute + AdminLayout nên người lạ không xem được.
+ * Route con `/admin/*` không tồn tại. Vẫn nằm trong ProtectedRoute + AdminLayout
+ * nên người lạ không xem được khung quản trị.
  */
 export default function AdminNotFoundPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION, robots: 'noindex, nofollow' });
@@ -22,8 +22,9 @@ export default function AdminNotFoundPage() {
       <h1 className="mt-2 text-3xl leading-tight">Trang quản trị này chưa có</h1>
       <p className="mt-4 text-muted">
         Đường dẫn{' '}
-        <code className="rounded-sm bg-neutral-100 px-1.5 py-0.5">{location.pathname}</code> chưa
-        được xây dựng. Các màn hình quản lý món và nhóm món sẽ có ở bước 4.7.
+        <code className="rounded-sm bg-neutral-100 px-1.5 py-0.5">{location.pathname}</code> không
+        tồn tại. Bạn có thể mở <strong>Quản lý món</strong> hoặc <strong>Quản lý nhóm món</strong>{' '}
+        từ thanh điều hướng phía trên.
       </p>
       <Link
         to="/admin"
