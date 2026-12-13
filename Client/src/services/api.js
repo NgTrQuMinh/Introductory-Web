@@ -28,7 +28,7 @@ export const api = {
   updateCategory: async (id, payload) => unwrap(await http.put(`/categories/${id}`, payload)),
   deleteCategory: async (id) => unwrap(await http.delete(`/categories/${id}`)),
 
-  /** POST /api/contact — gửi tin nhắn từ form liên hệ (API làm ở WBS 5.1). */
+  /** POST /api/contact — lưu tin nhắn liên hệ vào `messages` (WBS 5.1). */
   sendContact: async (payload) => unwrap(await http.post('/contact', payload)),
 
   /** POST /api/auth/login */

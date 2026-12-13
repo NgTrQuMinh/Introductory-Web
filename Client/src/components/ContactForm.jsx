@@ -35,8 +35,8 @@ function RequiredMark() {
 
 /**
  * Form liên hệ (0.2 F05) — react-hook-form + zod, lỗi tiếng Việt ngay dưới trường.
- * Gửi `POST /api/contact`; API thật làm ở WBS 5.1 nên hiện tại trang báo rõ
- * "hệ thống nhận tin chưa sẵn sàng" kèm cách liên hệ trực tiếp.
+ * Gửi `POST /api/contact` (API lưu `messages` từ WBS 5.1). Nhánh 404 giữ lại để
+ * báo tử tế nếu web mới deploy trước khi API kịp cập nhật.
  */
 export default function ContactForm() {
   const {

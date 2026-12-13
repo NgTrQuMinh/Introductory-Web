@@ -4,6 +4,7 @@ const healthRoutes = require('./health.routes');
 const authRoutes = require('./auth.routes');
 const categoryRoutes = require('./category.routes');
 const itemRoutes = require('./item.routes');
+const contactRoutes = require('./contact.routes');
 const pkg = require('../../package.json');
 
 router.get('/', (req, res) => {
@@ -18,6 +19,7 @@ router.get('/', (req, res) => {
         'GET /api/categories',
         'GET /api/items',
         'GET /api/items/:slug',
+        'POST /api/contact',
         'POST /api/auth/login',
         'GET /api/auth/me (cần đăng nhập)',
         'PUT /api/auth/password (cần đăng nhập)',
@@ -37,5 +39,6 @@ router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/items', itemRoutes);
+router.use('/contact', contactRoutes);
 
 module.exports = router;
