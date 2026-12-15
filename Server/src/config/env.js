@@ -57,6 +57,16 @@ const env = {
     to: (process.env.MAIL_TO || '').trim(),
     timeoutMs: Number(process.env.SMTP_TIMEOUT_MS) || 10000,
   },
+  // Upload ảnh (WBS 5.3): thư mục lưu file + dung lượng tối đa mỗi ảnh.
+  // Mặc định Server/public/uploads được phục vụ tại /uploads.
+  upload: {
+    dir: path.resolve(
+      __dirname,
+      '../../',
+      (process.env.UPLOAD_DIR || 'public/uploads').trim() || 'public/uploads',
+    ),
+    maxBytes: Number(process.env.UPLOAD_MAX_BYTES) || 2 * 1024 * 1024,
+  },
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Số hop proxy tin cậy (đặt khi chạy sau nginx/Cloudflare để rate limit đọc đúng IP)

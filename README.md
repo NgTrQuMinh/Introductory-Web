@@ -43,6 +43,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 Để gửi mail báo chủ quán khi có tin nhắn mới, điền thêm `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO` trong `Server/.env`. Thiếu `SMTP_HOST`/`MAIL_TO` thì mail bị bỏ qua nhưng tin vẫn được lưu bình thường — xem `docs/Backend/5.2_Mail_Bao_Chu_Quan.md`.
 
+Ảnh upload (WBS 5.3) lưu ở `Server/public/uploads` và phục vụ tại `/uploads`. Đổi thư mục bằng `UPLOAD_DIR`, đổi giới hạn 2MB bằng `UPLOAD_MAX_BYTES`; thư mục này nằm trong `.gitignore` nên không commit ảnh thật — xem `docs/Backend/5.3_Upload_Anh_Multer.md`.
+
 ## Chạy
 
 ```bash
@@ -116,7 +118,7 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
 - Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
 - `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
-- Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa có upload ảnh hay sửa slug trong UI.
+- Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa sửa slug trong UI; ô ảnh vẫn nhập đường dẫn, chưa có nút chọn tệp — API `POST /api/upload` (WBS 5.3) đã sẵn sàng để nối vào.
 
 ## Dữ liệu mẫu (dev)
 
@@ -188,16 +190,16 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
 ├── Server/                 # Express + Mongoose
-│   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
+│   ├── public/             # file tĩnh (favicon, robots.txt); uploads/ = ảnh thật (gitignore)
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
-│       ├── config/         # env.js, db.js
-│       ├── controller/     # health, auth, item, category, contact
-│       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId
+│       ├── config/         # env.js, db.js, upload.js (loại ảnh + dung lượng)
+│       ├── controller/     # health, auth, item, category, contact, upload
+│       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId, upload
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # health, auth, item, category, contact
+│       ├── routes/         # health, auth, item, category, contact, upload
 │       ├── services/       # auth.service.js, item.service.js, category.service.js,
-│       │                   # contact.service.js, mail.service.js
+│       │                   # contact.service.js, mail.service.js, upload.service.js
 │       ├── utils/          # ApiError, slugify, validators, token (JWT), ipHash
 │       ├── validation/     # schema zod cho auth/item/category/contact
 │       ├── app.js          # khởi tạo Express
@@ -210,24 +212,25 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ## API hiện có
 
-| Method | Đường dẫn             | Mô tả                                          | Kết quả         |
-| ------ | --------------------- | ---------------------------------------------- | --------------- |
-| GET    | `/api`                | Thông tin API + danh sách endpoint             | 200             |
-| GET    | `/api/health`         | Trạng thái server + DB                         | 200             |
-| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa                 | 200 / 503       |
-| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                   | 200 / 401 / 429 |
-| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                    | 200 / 401       |
-| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒              | 200 / 400       |
-| GET    | `/api/categories`     | Nhóm món đang hiển thị                         | 200             |
-| POST   | `/api/categories`     | Thêm nhóm 🔒                                   | 201 / 401       |
-| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                    | 200 / 401       |
-| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒    | 200 / 401 / 409 |
-| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang         | 200             |
-| GET    | `/api/items/:slug`    | Chi tiết món theo slug                         | 200 / 404       |
-| POST   | `/api/contact`        | Gửi liên hệ, lưu `messages`, mail báo chủ quán | 201 / 400 / 429 |
-| POST   | `/api/items`          | Thêm món 🔒                                    | 201 / 401       |
-| PUT    | `/api/items/:id`      | Sửa món 🔒                                     | 200 / 401       |
-| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                            | 200 / 401       |
+| Method | Đường dẫn             | Mô tả                                             | Kết quả               |
+| ------ | --------------------- | ------------------------------------------------- | --------------------- |
+| GET    | `/api`                | Thông tin API + danh sách endpoint                | 200                   |
+| GET    | `/api/health`         | Trạng thái server + DB                            | 200                   |
+| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa                    | 200 / 503             |
+| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                      | 200 / 401 / 429       |
+| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                       | 200 / 401             |
+| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒                 | 200 / 400             |
+| GET    | `/api/categories`     | Nhóm món đang hiển thị                            | 200                   |
+| POST   | `/api/categories`     | Thêm nhóm 🔒                                      | 201 / 401             |
+| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                       | 200 / 401             |
+| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒       | 200 / 401 / 409       |
+| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang            | 200                   |
+| GET    | `/api/items/:slug`    | Chi tiết món theo slug                            | 200 / 404             |
+| POST   | `/api/contact`        | Gửi liên hệ, lưu `messages`, mail báo chủ quán    | 201 / 400 / 429       |
+| POST   | `/api/items`          | Thêm món 🔒                                       | 201 / 401             |
+| PUT    | `/api/items/:id`      | Sửa món 🔒                                        | 200 / 401             |
+| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                               | 200 / 401             |
+| POST   | `/api/upload`         | Tải 1 ảnh JPG/PNG/WebP ≤ 2MB, trả `/uploads/…` 🔒 | 201 / 400 / 401 / 413 |
 
 🔒 = cần header `Authorization: Bearer <token>` từ `POST /api/auth/login` (WBS 3.4).
 
@@ -244,16 +247,17 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 
 ## Bảo mật
 
-| Lớp           | Đang bật                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------- |
-| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                                               |
-| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                                                  |
-| Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`) |
-| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                             |
-| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                         |
-| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                          |
-| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                    |
-| Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây     |
+| Lớp           | Đang bật                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                                                 |
+| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                                                    |
+| Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`)   |
+| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                               |
+| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                           |
+| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                            |
+| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                      |
+| Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây       |
+| Upload ảnh    | Chỉ admin; whitelist MIME + kiểm chữ ký nhị phân; ≤ 2MB; tên file server sinh (không path traversal) |
 
 Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
 
@@ -269,6 +273,9 @@ Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi t
 | Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                       | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
 | Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server              |
 | Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem log `[mail]`, sửa `SMTP_*` trong `Server/.env`  |
+| Upload báo `400 Chỉ hỗ trợ ảnh…`     | Gửi file không phải JPG/PNG/WebP hoặc sai tên trường        | Dùng đúng trường `image`, đúng 1 file, loại ảnh hợp lệ              |
+| Upload báo `413 Ảnh tối đa 2MB`      | Ảnh vượt `UPLOAD_MAX_BYTES`                                 | Nén ảnh hoặc nâng `UPLOAD_MAX_BYTES` trong `Server/.env`            |
+| Ảnh `/uploads/…` trả 404             | Thiếu file trên đĩa hoặc `UPLOAD_DIR` trỏ sai thư mục       | Kiểm tra `UPLOAD_DIR`, file phải nằm trong thư mục đó               |
 | Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                      | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |
 
 ## Quy ước
