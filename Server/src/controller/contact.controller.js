@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 
 const service = require('../services/contact.service');
+const mailService = require('../services/mail.service');
 
 /** Mã giả 24 ký tự hex giống ObjectId để phản hồi spam không khác gì tin thật. */
 function fakeId() {
@@ -12,6 +13,8 @@ function fakeId() {
  *
  * - Honeypot `website` có giá trị: giả lập thành công, **không ghi CSDL** để bot
  *   không biết mình đã bị chặn.
+ * - Sau khi lưu, gửi mail báo chủ cơ sở (5.2). Mail lỗi/chưa cấu hình **không** làm
+ *   hỏng yêu cầu: tin đã nằm trong CSDL nên vẫn trả `201`.
  * - Trả `201` kèm `{ id, createdAt }`; không trả lại nội dung/SĐT để tránh lộ dữ liệu.
  */
 async function create(req, res) {
@@ -29,6 +32,13 @@ async function create(req, res) {
     ip: req.ip,
     userAgent: req.get('user-agent') || '',
   });
+
+  try {
+    await mailService.sendContactNotification(message, { requestId: req.id });
+  } catch (error) {
+    // Lớp bảo hiểm cuối: mail service đã tự bắt lỗi, nhưng không để lỗi mail làm hỏng API.
+    console.error(`[contact] ${req.id || ''} Không gửi được mail báo chủ cơ sở: ${error.message}`);
+  }
 
   return res.status(201).json({
     success: true,

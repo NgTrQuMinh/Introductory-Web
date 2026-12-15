@@ -13,6 +13,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `3.5_Bao_mat.md` | 3.5 | helmet, CORS, rate limit, hpp, xử lý lỗi chung, request id + 19 test | ✅ v1.0 |
 | `3.6_Script_Admin.md` | 3.6 | CLI tạo admin, mật khẩu hỏi ẩn + bcrypt, chặn email trùng + 10 test | ✅ v1.0 |
 | `5.1_API_Lien_he.md` | 5.1 | `POST /api/contact`: zod, lưu `messages`, honeypot, rate limit 5/10 phút, băm IP + 12 test | ✅ v1.0 |
+| `5.2_Mail_Bao_Chu_Quan.md` | 5.2 | Gửi mail báo chủ quán bằng nodemailer: SMTP, reply-to, escape HTML, mail lỗi vẫn lưu tin + 9 test | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -31,6 +32,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 
 ```
 5.1 API liên hệ: POST /api/contact lưu messages   ✅ xong (12 test)
+5.2 Mail báo chủ cơ sở bằng nodemailer           ✅ xong (9 test, SMTP thật)
 ```
 
 ## Quy ước

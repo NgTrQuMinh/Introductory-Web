@@ -16,6 +16,13 @@ function parseTrustProxy(value) {
   return raw;
 }
 
+function parseBoolean(value) {
+  return /^(1|true|yes|on)$/i.test(String(value || '').trim());
+}
+
+// Cổng 465 mặc định dùng TLS ngay từ đầu; 587/25 dùng STARTTLS.
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
@@ -36,6 +43,20 @@ const env = {
   // Salt riêng để băm IP chống spam liên hệ (không lưu IP thô). Đặt ở production;
   // nếu trống thì dùng JWT_SECRET, cuối cùng mới đến hằng số chỉ dành cho máy dev.
   contactIpSalt: (process.env.CONTACT_IP_SALT || '').trim(),
+  // Gửi mail báo chủ cơ sở khi có tin nhắn mới (WBS 5.2).
+  // Thiếu SMTP_HOST hoặc MAIL_TO => bỏ qua gửi mail, tin nhắn vẫn lưu CSDL bình thường.
+  mail: {
+    host: (process.env.SMTP_HOST || '').trim(),
+    port: smtpPort,
+    secure: process.env.SMTP_SECURE ? parseBoolean(process.env.SMTP_SECURE) : smtpPort === 465,
+    user: (process.env.SMTP_USER || '').trim(),
+    pass: process.env.SMTP_PASS || '',
+    from:
+      (process.env.MAIL_FROM || '').trim() ||
+      `${process.env.APP_NAME || 'Website giới thiệu'} <no-reply@localhost>`,
+    to: (process.env.MAIL_TO || '').trim(),
+    timeoutMs: Number(process.env.SMTP_TIMEOUT_MS) || 10000,
+  },
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Số hop proxy tin cậy (đặt khi chạy sau nginx/Cloudflare để rate limit đọc đúng IP)

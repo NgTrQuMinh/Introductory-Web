@@ -7,6 +7,8 @@ const { describe, it, before, after, beforeEach } = require('node:test');
 
 const app = require('../src/app');
 const { Message } = require('../src/model');
+const { contactLimiter } = require('../src/middleware/rateLimit');
+const mailService = require('../src/services/mail.service');
 const { contactCreateSchema } = require('../src/validation/contact.validation');
 const { hashIp, FALLBACK_SALT } = require('../src/utils/ipHash');
 
@@ -117,16 +119,26 @@ describe('POST /api/contact', () => {
   let server;
   let baseUrl;
   let captured = [];
+  let mailed = [];
   const originalCreate = Message.create;
+  const originalSendContactNotification = mailService.sendContactNotification;
+  const originalConsoleError = console.error;
 
   before(async () => {
     // Stub đúng một static của model, mọi thứ còn lại (zod, rate limit, error handler) chạy thật.
     Message.create = async (doc) => {
       captured.push(doc);
       return {
+        ...doc,
         id: '652f1f77bcf86cd799439011',
         createdAt: new Date('2026-12-13T03:00:00.000Z'),
       };
+    };
+
+    // Không gửi mail thật trong test; chỉ ghi lại lời gọi để kiểm tra luồng 5.2.
+    mailService.sendContactNotification = async (message) => {
+      mailed.push(message);
+      return { sent: true, messageId: '<test@local>' };
     };
 
     server = app.listen(0);
@@ -136,10 +148,13 @@ describe('POST /api/contact', () => {
 
   beforeEach(() => {
     captured = [];
+    mailed = [];
   });
 
   after(async () => {
     Message.create = originalCreate;
+    mailService.sendContactNotification = originalSendContactNotification;
+    console.error = originalConsoleError;
     await new Promise((resolve) => server.close(resolve));
   });
 
@@ -172,6 +187,12 @@ describe('POST /api/contact', () => {
     assert.notEqual(saved.ipHash, '127.0.0.1');
     assert.equal(typeof saved.userAgent, 'string');
     assert.equal(JSON.stringify(res.body).includes('ipHash'), false);
+
+    assert.equal(mailed.length, 1, 'tin thật phải gửi mail báo chủ cơ sở');
+    assert.equal(mailed[0].name, VALID.name);
+    assert.equal(mailed[0].phone, VALID.phone);
+    assert.equal(mailed[0].content, VALID.content);
+    assert.equal(mailed[0].email, VALID.email);
   });
 
   it('client gửi isRead/ipHash/userAgent cũng bị bỏ qua', async () => {
@@ -188,9 +209,10 @@ describe('POST /api/contact', () => {
     assert.notEqual(captured[0].ipHash, 'gia-mao');
     assert.match(captured[0].ipHash, /^[0-9a-f]{64}$/);
     assert.match(captured[0].userAgent, /node/i);
+    assert.equal(mailed.length, 1);
   });
 
-  it('honeypot có giá trị: giả lập thành công nhưng không ghi CSDL', async () => {
+  it('honeypot có giá trị: giả lập thành công nhưng không ghi CSDL và không gửi mail', async () => {
     const res = await post({ ...VALID, website: 'http://spam.example' });
 
     assert.equal(res.status, 201);
@@ -198,6 +220,7 @@ describe('POST /api/contact', () => {
     assert.match(res.body.data.id, /^[0-9a-f]{24}$/);
     assert.notEqual(res.body.data.id, '652f1f77bcf86cd799439011');
     assert.equal(captured.length, 0);
+    assert.equal(mailed.length, 0, 'honeypot không được gửi mail');
   });
 
   it('dữ liệu sai trả 400 kèm details tiếng Việt theo từng ô', async () => {
@@ -215,13 +238,42 @@ describe('POST /api/contact', () => {
     assert.equal(details.email, 'Email chưa đúng định dạng.');
     assert.equal(details.content, 'Nội dung cần ít nhất 10 ký tự.');
     assert.equal(captured.length, 0);
+    assert.equal(mailed.length, 0);
+  });
+
+  it('mail báo chủ cơ sở lỗi: tin vẫn được lưu và API vẫn trả 201', async () => {
+    mailService.sendContactNotification = async () => {
+      throw new Error('SMTP tạm thời không phản hồi');
+    };
+    const silentError = console.error;
+    console.error = () => {};
+
+    try {
+      const res = await post(VALID);
+
+      assert.equal(res.status, 201);
+      assert.equal(res.body.success, true);
+      assert.equal(captured.length, 1, 'tin phải được lưu trước khi gửi mail');
+      assert.equal(mailed.length, 0);
+    } finally {
+      console.error = silentError;
+      mailService.sendContactNotification = async (message) => {
+        mailed.push(message);
+        return { sent: true, messageId: '<test@local>' };
+      };
+    }
   });
 
   it('quá 5 lượt / 10 phút từ cùng IP: lượt thứ 6 trả 429', async () => {
-    // Bốn request phía trên đã dùng 4 lượt; thêm một lượt nữa vẫn qua validate,
-    // lượt kế tiếp mới bị chặn.
-    const fifth = await post({});
-    assert.equal(fifth.status, 400);
+    // Đưa bộ đếm về 0 để test không phụ thuộc số lượt các test phía trên đã dùng.
+    for (const key of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) {
+      contactLimiter.resetKey(key);
+    }
+
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      const allowed = await post({});
+      assert.equal(allowed.status, 400, `lượt ${attempt} vẫn phải qua rate limit`);
+    }
 
     const blocked = await post({});
     assert.equal(blocked.status, 429);
@@ -229,5 +281,6 @@ describe('POST /api/contact', () => {
     assert.equal(blocked.body.error.code, 'TOO_MANY_REQUESTS');
     assert.match(blocked.body.error.message, /liên hệ quá nhiều lần/);
     assert.equal(captured.length, 0);
+    assert.equal(mailed.length, 0);
   });
 });
