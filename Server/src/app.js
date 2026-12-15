@@ -57,7 +57,15 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 }
 
-// File tĩnh (ảnh upload sau này, favicon, robots.txt...)
+// File tĩnh (ảnh upload, favicon, robots.txt...)
+// Ảnh upload nằm ngoài repo (Server/public/uploads) và được phục vụ tại /uploads.
+app.use(
+  '/uploads',
+  express.static(env.upload.dir, {
+    index: false,
+    maxAge: env.nodeEnv === 'production' ? '7d' : 0,
+  }),
+);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/api', apiLimiter, routes);

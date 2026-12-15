@@ -43,6 +43,7 @@ describe('chặn API quản trị khi chưa đăng nhập', () => {
     ['POST', '/api/items', { name: 'X', price: 1, category: ITEM_ID }],
     ['PUT', `/api/items/${ITEM_ID}`, { price: 2 }],
     ['DELETE', `/api/items/${ITEM_ID}`, undefined],
+    ['POST', '/api/upload', undefined],
     ['POST', '/api/categories', { name: 'Trà' }],
     ['PUT', `/api/categories/${ITEM_ID}`, { name: 'Trà' }],
     ['DELETE', `/api/categories/${ITEM_ID}`, undefined],
@@ -113,5 +114,6 @@ describe('điểm vào API', () => {
     assert.ok(endpoints.includes('POST /api/auth/login'));
     assert.ok(endpoints.includes('GET /api/auth/me (cần đăng nhập)'));
     assert.ok(endpoints.includes('POST /api/items (cần đăng nhập)'));
+    assert.ok(endpoints.includes('POST /api/upload (cần đăng nhập)'));
   });
 });

@@ -2,9 +2,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-// Proxy /api sang Express ở cổng 5000 để dev không vướng CORS.
+// Proxy /api và /uploads sang Express ở cổng 5000 để dev không vướng CORS.
 const proxy = {
   '/api': {
+    target: 'http://localhost:5000',
+    changeOrigin: true,
+  },
+  '/uploads': {
     target: 'http://localhost:5000',
     changeOrigin: true,
   },
