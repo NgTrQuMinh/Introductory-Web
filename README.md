@@ -41,6 +41,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 Ở máy phát triển có thể để trống: server dùng khoá tạm và in cảnh báo.
 
+Để gửi mail báo chủ quán khi có tin nhắn mới, điền thêm `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO` trong `Server/.env`. Thiếu `SMTP_HOST`/`MAIL_TO` thì mail bị bỏ qua nhưng tin vẫn được lưu bình thường — xem `docs/Backend/5.2_Mail_Bao_Chu_Quan.md`.
+
 ## Chạy
 
 ```bash
@@ -97,7 +99,8 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Form 4 trường kiểm tra bằng `react-hook-form` + `zod`: tên 2–50, SĐT 8–12 số, email không bắt buộc, nội dung 10–1000; lỗi tiếng Việt hiện sau khi rời ô hoặc bấm gửi.
 - Có honeypot chống bot; nút gửi khoá + spinner khi đang gửi; thành công thì thay form bằng khối “Đã gửi tin nhắn!” + nút **Gửi tin khác**.
 - Form gọi `POST /api/contact`; API thật (WBS 5.1) kiểm tra lại bằng zod rồi lưu vào collection `messages`, trả `201`.
-- Chống spam: honeypot `website` (bot điền thì giả lập thành công, không ghi CSDL), rate limit **5 lượt / 10 phút / IP**, IP chỉ lưu dạng SHA-256 kèm salt (không lưu IP thô), `isRead` luôn do server đặt.
+- Sau khi lưu, server gửi mail báo chủ quán bằng **nodemailer** (WBS 5.2): đúng người nhận `MAIL_TO`, `Reply-To` là email khách nếu có, nội dung khách nhập được escape HTML. Mail lỗi hoặc chưa cấu hình SMTP **không** làm mất tin — API vẫn trả `201`.
+- Chống spam: honeypot `website` (bot điền thì giả lập thành công, không ghi CSDL, không gửi mail), rate limit **5 lượt / 10 phút / IP**, IP chỉ lưu dạng SHA-256 kèm salt (không lưu IP thô), `isRead` luôn do server đặt.
 - Lỗi `400` gắn đúng ô, `429` báo “Bạn gửi hơi nhanh”; tin đã lưu hiện trong Atlas nhưng **chưa có màn hình đọc tin trong admin** (thuộc việc sau).
 
 ### Khu quản trị
@@ -194,7 +197,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
 │       ├── routes/         # health, auth, item, category, contact
 │       ├── services/       # auth.service.js, item.service.js, category.service.js,
-│       │                   # contact.service.js
+│       │                   # contact.service.js, mail.service.js
 │       ├── utils/          # ApiError, slugify, validators, token (JWT), ipHash
 │       ├── validation/     # schema zod cho auth/item/category/contact
 │       ├── app.js          # khởi tạo Express
@@ -207,24 +210,24 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ## API hiện có
 
-| Method | Đường dẫn             | Mô tả                                       | Kết quả         |
-| ------ | --------------------- | ------------------------------------------- | --------------- |
-| GET    | `/api`                | Thông tin API + danh sách endpoint          | 200             |
-| GET    | `/api/health`         | Trạng thái server + DB                      | 200             |
-| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa              | 200 / 503       |
-| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                | 200 / 401 / 429 |
-| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                 | 200 / 401       |
-| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒           | 200 / 400       |
-| GET    | `/api/categories`     | Nhóm món đang hiển thị                      | 200             |
-| POST   | `/api/categories`     | Thêm nhóm 🔒                                | 201 / 401       |
-| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                 | 200 / 401       |
-| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒 | 200 / 401 / 409 |
-| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang      | 200             |
-| GET    | `/api/items/:slug`    | Chi tiết món theo slug                      | 200 / 404       |
-| POST   | `/api/contact`        | Gửi liên hệ, lưu vào `messages`             | 201 / 400 / 429 |
-| POST   | `/api/items`          | Thêm món 🔒                                 | 201 / 401       |
-| PUT    | `/api/items/:id`      | Sửa món 🔒                                  | 200 / 401       |
-| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                         | 200 / 401       |
+| Method | Đường dẫn             | Mô tả                                          | Kết quả         |
+| ------ | --------------------- | ---------------------------------------------- | --------------- |
+| GET    | `/api`                | Thông tin API + danh sách endpoint             | 200             |
+| GET    | `/api/health`         | Trạng thái server + DB                         | 200             |
+| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa                 | 200 / 503       |
+| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                   | 200 / 401 / 429 |
+| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                    | 200 / 401       |
+| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒              | 200 / 400       |
+| GET    | `/api/categories`     | Nhóm món đang hiển thị                         | 200             |
+| POST   | `/api/categories`     | Thêm nhóm 🔒                                   | 201 / 401       |
+| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                    | 200 / 401       |
+| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒    | 200 / 401 / 409 |
+| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang         | 200             |
+| GET    | `/api/items/:slug`    | Chi tiết món theo slug                         | 200 / 404       |
+| POST   | `/api/contact`        | Gửi liên hệ, lưu `messages`, mail báo chủ quán | 201 / 400 / 429 |
+| POST   | `/api/items`          | Thêm món 🔒                                    | 201 / 401       |
+| PUT    | `/api/items/:id`      | Sửa món 🔒                                     | 200 / 401       |
+| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                            | 200 / 401       |
 
 🔒 = cần header `Authorization: Bearer <token>` từ `POST /api/auth/login` (WBS 3.4).
 
@@ -250,21 +253,23 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 | Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                         |
 | Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                          |
 | Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                    |
+| Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây     |
 
 Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
 
 ## Lỗi thường gặp
 
-| Lỗi                                  | Nguyên nhân                                               | Cách xử lý                                                          |
-| ------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| `querySrv ECONNREFUSED`              | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`              |
-| `Could not connect to any servers`   | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại                           |
-| `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`                      |
-| `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer`              |
-| `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit  | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)            |
-| Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                     | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
-| Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server        | Thêm domain vào `Server/.env` rồi khởi động lại server              |
-| Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |
+| Lỗi                                  | Nguyên nhân                                                 | Cách xử lý                                                          |
+| ------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| `querySrv ECONNREFUSED`              | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV   | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`              |
+| `Could not connect to any servers`   | IP chưa được whitelist trên Atlas                           | Atlas → Network Access → thêm IP hiện tại                           |
+| `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                                | Kiểm tra lại chuỗi kết nối trong `Server/.env`                      |
+| `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                     | `POST /api/auth/login` rồi gửi `Authorization: Bearer`              |
+| `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit    | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)            |
+| Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                       | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
+| Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server              |
+| Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem log `[mail]`, sửa `SMTP_*` trong `Server/.env`  |
+| Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                      | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |
 
 ## Quy ước
 
