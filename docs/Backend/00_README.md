@@ -18,6 +18,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.4_Thu_Vien_Anh.md` | 5.4 | Thư viện ảnh (F09): `GET/POST/PUT/DELETE /api/gallery`, xoá mềm, trang công khai `/thu-vien` + quản trị `/admin/thu-vien` upload/sắp xếp/ẩn/hiện + 17 test, 19 check CDP | ✅ v1.0 |
 | `5.5_Dat_Lich_Hen.md` | 5.5 | Đặt lịch hẹn: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`, chặn trùng giờ 409, honeypot + rate limit, `/dat-lich` + `/admin/lich-hen` + 18 test, 25 check CDP | ✅ v1.0 |
 | `5.6_Log_Loi_Winston.md` | 5.6 | Ghi log lỗi bằng winston: console + `logs/combined.log` + `logs/error.log` (JSON, xoay vòng), requestLogger thay morgan, `X-Request-Id` khớp log + 8 test, 33 check chạy thật | ✅ v1.0 |
+| `6.1_Test_API_Jest_Supertest.md` | 6.1 | Test API bằng Jest + Supertest trên MongoDB trong bộ nhớ: đăng nhập + `/me`, CRUD nhóm/món, form liên hệ + honeypot/mail spy/rate limit + 18 test (tổng 218 test) | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -43,9 +44,16 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 5.6 Ghi log lỗi bằng winston                    ✅ xong (8 test, 33/33 check chạy thật)
 ```
 
+## Phase 6 — kiểm thử
+
+```
+6.1 Test API bằng Jest + Supertest              ✅ xong (18 test API, tổng 218 test)
+```
+
 ## Quy ước
 
 - Tên tệp model: `<số ít>.model.js`; import qua `require('../model')`.
 - Mọi thông báo lỗi validation viết bằng tiếng Việt, hiển thị được cho chủ quán.
-- Test đặt trong `Server/test/`, chạy `npm test` (không cần CSDL).
+- Test đơn vị `node:test` đặt trong `Server/test/` (`npm run test:unit`, không cần CSDL).
+- Test API Jest + Supertest đặt trong `Server/test-api/*.spec.js` (`npm run test:api`), dùng MongoDB thật trong bộ nhớ qua `mongodb-memory-server` (không cần Atlas). `npm test` chạy cả hai bộ.
 - Sai lệch so với `docs/Khảo sát/0.2_Ban_mo_ta_chuc_nang.md` phải ghi rõ lý do trong tài liệu của việc đó.
