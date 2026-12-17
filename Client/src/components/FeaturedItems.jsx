@@ -19,17 +19,19 @@ function SkeletonCard() {
 }
 
 function ItemCard({ item }) {
+  const [imageFailed, setImageFailed] = useState(false);
   const category = item.category?.name;
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-md">
-      {item.image ? (
+      {item.image && !imageFailed ? (
         <img
           src={item.image}
           alt={item.name}
           width="480"
           height="360"
           loading="lazy"
+          onError={() => setImageFailed(true)}
           className="aspect-[4/3] w-full object-cover"
         />
       ) : (

@@ -114,7 +114,7 @@ export default function HomePage() {
             href={SITE.address.mapUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex items-start gap-3 text-sm hover:text-brand-700"
+            className="flex min-h-11 items-start gap-3 text-sm hover:text-brand-700"
           >
             <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
             <span>

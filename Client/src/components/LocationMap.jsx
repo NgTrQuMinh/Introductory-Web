@@ -21,9 +21,12 @@ export default function LocationMap() {
           <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
           <span>{SITE.address.text}</span>
         </p>
-        <p className="flex gap-2.5 text-sm">
-          <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-          <a href={SITE.phone.href} className="hover:text-brand-700">
+        <p className="flex items-center gap-2.5 text-sm">
+          <PhoneIcon className="h-4 w-4 shrink-0 text-brand-600" />
+          <a
+            href={SITE.phone.href}
+            className="inline-flex min-h-11 items-center hover:text-brand-700"
+          >
             {SITE.phone.display}
           </a>
         </p>

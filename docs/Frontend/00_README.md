@@ -1,6 +1,6 @@
 # Thư mục Frontend — hồ sơ Phase 4 (WBS 4.x)
 
-Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc trong sheet WBS.
+Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp ứng với một việc trong sheet WBS.
 
 ## Danh mục tệp
 
@@ -13,6 +13,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 | `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
 | `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP | ✅ v1.0 |
 | `4.7_Quan_ly_menu.md` | 4.7 | Admin CRUD món/nhóm món: danh sách + tìm/lọc, hộp thoại thêm/sửa, xoá mềm + hiện lại, chặn xoá nhóm còn món, 48 check CDP | ✅ v1.0 |
+| `6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md` | 6.2 | Kiểm thử giao diện trên máy tính thật (Chrome/Edge) + mô phỏng mobile CDP: 182 lượt quét, danh sách lỗi hiển thị (4 lỗi sửa + 1 phòng ngừa), checklist kiểm tra điện thoại thật | ✅ v1.0 (chờ xác nhận trên điện thoại thật) |
 
 ## Trạng thái Phase 4
 
@@ -24,6 +25,12 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 4.5 Trang Liên hệ: form + react-hook-form + zod         ✅ xong (55/55 check)
 4.6 Đăng nhập admin + bảo vệ route (JWT)                ✅ xong (60/60 check)
 4.7 Trang admin quản lý món / nhóm món (CRUD)           ✅ xong (48/48 check)
+```
+
+## Phase 6 — kiểm thử
+
+```
+6.2 Kiểm thử giao diện máy tính thật + mô phỏng mobile  ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng 320–1920px, 182 lượt sạch lỗi; còn chờ test trên điện thoại thật, xem checklist trong tài liệu)
 ```
 
 ## Quy ước

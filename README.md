@@ -140,7 +140,7 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
 - Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
 - `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang các màn quản lý (món, nhóm món, thư viện, lịch hẹn); mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
-- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện · Lịch hẹn) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
+- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện · Lịch hẹn) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại và tự đưa tab đang mở vào tầm nhìn.
 - `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
 - Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
 - `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
@@ -193,6 +193,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 - `npm run test:unit --workspace server` — test đơn vị `node:test` trong `Server/test/`, không cần CSDL.
 - `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md`.
+- Kiểm thử giao diện WBS 6.2 — máy tính thật (Chrome/Edge) + mô phỏng mobile CDP, danh sách lỗi hiển thị và checklist kiểm tra điện thoại thật: `docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md`. Lưu ý: chưa test trên điện thoại thật trong môi trường hiện tại (ghi rõ `[giả định]` trong tài liệu).
 
 ## Cấu trúc
 

@@ -46,29 +46,32 @@ export default function SiteFooter() {
             <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-200">
               Liên hệ
             </h2>
-            <address className="mt-4 space-y-3 text-sm not-italic leading-relaxed">
+            <address className="mt-4 space-y-1 text-sm not-italic leading-relaxed">
               <a
                 href={SITE.address.mapUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex gap-2.5 text-brand-100 hover:text-white"
+                className="flex min-h-11 items-center gap-2.5 text-brand-100 hover:text-white"
               >
-                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+                <MapPinIcon className="h-4 w-4 shrink-0 text-brand-300" />
                 <span>{SITE.address.text}</span>
               </a>
-              <a href={SITE.phone.href} className="flex gap-2.5 text-brand-100 hover:text-white">
-                <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+              <a
+                href={SITE.phone.href}
+                className="flex min-h-11 items-center gap-2.5 text-brand-100 hover:text-white"
+              >
+                <PhoneIcon className="h-4 w-4 shrink-0 text-brand-300" />
                 <span>{SITE.phone.display}</span>
               </a>
-              <span className="flex gap-2.5 text-brand-100/85">
-                <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+              <span className="flex items-center gap-2.5 text-brand-100/85">
+                <ClockIcon className="h-4 w-4 shrink-0 text-brand-300" />
                 <span>Hôm nay: {TODAY_HOURS}</span>
               </span>
               <a
                 href={`mailto:${SITE.email}`}
-                className="flex gap-2.5 text-brand-100 hover:text-white"
+                className="flex min-h-11 items-center gap-2.5 text-brand-100 hover:text-white"
               >
-                <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+                <MailIcon className="h-4 w-4 shrink-0 text-brand-300" />
                 <span>{SITE.email}</span>
               </a>
             </address>
