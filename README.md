@@ -1,6 +1,6 @@
 # Website giới thiệu Cà phê Nhà Gỗ
 
-Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose)**.
+Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose) + winston**.
 Dự án mẫu cho quán cà phê — 6 trang công khai + 1 khu quản trị.
 
 > Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`).
@@ -55,6 +55,12 @@ npm run dev:client # chỉ chạy web
 
 - Web: <http://localhost:5173>
 - API: <http://localhost:5000/api/health>
+
+## Ghi log & tra lỗi
+
+- Server ghi log bằng **winston** (WBS 5.6): console + `Server/logs/combined.log` (mọi mức từ `LOG_LEVEL`) + `Server/logs/error.log` (chỉ lỗi `error`), mỗi dòng JSON, xoay vòng 5 MB × 5 tệp mỗi loại. Thư mục `logs/` nằm trong `.gitignore`, không commit log.
+- 4xx ghi `warn`; 5xx và lỗi kết nối CSDL/mail ghi `error` kèm stack; mỗi request có log `http` (`requestId`, method, url, status, durationMs) qua middleware `requestLogger` (thay `morgan`). Mọi response có `X-Request-Id` để đối chiếu log.
+- `LOG_LEVEL` mặc định `http` (đặt `info` để bỏ log request); `LOG_DIR` mặc định `logs`; khi `NODE_ENV=test` logger im lặng. Chi tiết: `docs/Backend/5.6_Log_Loi_Winston.md`.
 
 ## Giao diện
 
@@ -218,9 +224,10 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── public/             # file tĩnh (favicon, robots.txt); uploads/ = ảnh thật (gitignore)
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
-│       ├── config/         # env.js, db.js, upload.js (loại ảnh + dung lượng)
+│       ├── config/         # env.js, db.js, logger.js (winston), upload.js (loại ảnh + dung lượng)
 │       ├── controller/     # health, auth, item, category, contact, upload, gallery, appointment
-│       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId, upload
+│       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId,
+│       │                   # requestLogger, upload
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
 │       ├── routes/         # health, auth, item, category, contact, upload, gallery, appointment
 │       ├── services/       # auth.service.js, item.service.js, category.service.js,
@@ -289,7 +296,8 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 | Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · đặt lịch 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`)                                                                     |
 | HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                                                                                                                              |
 | Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                                                                                                                          |
-| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                                                                                                                           |
+| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx bằng winston kèm request id                                                                                                              |
+| Ghi log       | winston: console + `Server/logs/combined.log` (mọi mức) + `logs/error.log` (chỉ lỗi); JSON lines, xoay vòng 5 MB × 5; không log body/header/mật khẩu; thư mục log không public, đã gitignore        |
 | Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                                                                                                                     |
 | Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây                                                                                                      |
 | Upload ảnh    | Chỉ admin; whitelist MIME + kiểm chữ ký nhị phân; ≤ 2MB; tên file server sinh (không path traversal)                                                                                                |
@@ -300,22 +308,23 @@ Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi t
 
 ## Lỗi thường gặp
 
-| Lỗi                                  | Nguyên nhân                                                 | Cách xử lý                                                          |
-| ------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------- |
-| `querySrv ECONNREFUSED`              | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV   | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`              |
-| `Could not connect to any servers`   | IP chưa được whitelist trên Atlas                           | Atlas → Network Access → thêm IP hiện tại                           |
-| `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                                | Kiểm tra lại chuỗi kết nối trong `Server/.env`                      |
-| `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                     | `POST /api/auth/login` rồi gửi `Authorization: Bearer`              |
-| `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit    | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)            |
-| `409 Khung giờ này đã có lịch hẹn`   | Đặt trùng ngày + giờ đang có lịch `pending`/`confirmed`     | Chọn giờ/ngày khác; huỷ lịch cũ nếu cần giải phóng khung giờ        |
-| Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                       | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
-| Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server              |
-| Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem log `[mail]`, sửa `SMTP_*` trong `Server/.env`  |
-| Upload báo `400 Chỉ hỗ trợ ảnh…`     | Gửi file không phải JPG/PNG/WebP hoặc sai tên trường        | Dùng đúng trường `image`, đúng 1 file, loại ảnh hợp lệ              |
-| Thêm ảnh báo `400 Đường dẫn ảnh…`    | `imageUrl` trống, không bắt đầu bằng `/`/`http(s)://`       | Chọn tệp để upload hoặc nhập đường dẫn `/uploads/…`, `/images/…`    |
-| Upload báo `413 Ảnh tối đa 2MB`      | Ảnh vượt `UPLOAD_MAX_BYTES`                                 | Nén ảnh hoặc nâng `UPLOAD_MAX_BYTES` trong `Server/.env`            |
-| Ảnh `/uploads/…` trả 404             | Thiếu file trên đĩa hoặc `UPLOAD_DIR` trỏ sai thư mục       | Kiểm tra `UPLOAD_DIR`, file phải nằm trong thư mục đó               |
-| Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                      | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |
+| Lỗi                                  | Nguyên nhân                                                 | Cách xử lý                                                                          |
+| ------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `querySrv ECONNREFUSED`              | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV   | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`                              |
+| `Could not connect to any servers`   | IP chưa được whitelist trên Atlas                           | Atlas → Network Access → thêm IP hiện tại                                           |
+| `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                                | Kiểm tra lại chuỗi kết nối trong `Server/.env`                                      |
+| `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                     | `POST /api/auth/login` rồi gửi `Authorization: Bearer`                              |
+| `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit    | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)                            |
+| `409 Khung giờ này đã có lịch hẹn`   | Đặt trùng ngày + giờ đang có lịch `pending`/`confirmed`     | Chọn giờ/ngày khác; huỷ lịch cũ nếu cần giải phóng khung giờ                        |
+| Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                       | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite                 |
+| Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server                              |
+| Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem `Server/logs/combined.log` (`module=mail`), sửa `Server/.env`   |
+| Cần tra lỗi server / lỗi 5xx         | Không rõ nguyên nhân, khách báo mã lỗi                      | Xem `Server/logs/error.log` + `combined.log`, đối chiếu `X-Request-Id` của response |
+| Upload báo `400 Chỉ hỗ trợ ảnh…`     | Gửi file không phải JPG/PNG/WebP hoặc sai tên trường        | Dùng đúng trường `image`, đúng 1 file, loại ảnh hợp lệ                              |
+| Thêm ảnh báo `400 Đường dẫn ảnh…`    | `imageUrl` trống, không bắt đầu bằng `/`/`http(s)://`       | Chọn tệp để upload hoặc nhập đường dẫn `/uploads/…`, `/images/…`                    |
+| Upload báo `413 Ảnh tối đa 2MB`      | Ảnh vượt `UPLOAD_MAX_BYTES`                                 | Nén ảnh hoặc nâng `UPLOAD_MAX_BYTES` trong `Server/.env`                            |
+| Ảnh `/uploads/…` trả 404             | Thiếu file trên đĩa hoặc `UPLOAD_DIR` trỏ sai thư mục       | Kiểm tra `UPLOAD_DIR`, file phải nằm trong thư mục đó                               |
+| Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                      | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                                      |
 
 ## Quy ước
 

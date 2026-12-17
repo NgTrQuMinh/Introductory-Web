@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const env = require('../config/env');
+const { logger } = require('../config/logger');
 
 const ISSUER = 'nhago-api';
 // Khoá tạm chỉ dùng khi phát triển, KHÔNG dùng ở production.
@@ -16,7 +17,9 @@ function getSecret() {
 
   if (!warnedAboutDevSecret) {
     warnedAboutDevSecret = true;
-    console.warn('[auth] Chưa cấu hình JWT_SECRET, đang dùng khoá tạm cho môi trường phát triển.');
+    logger.warn('Chưa cấu hình JWT_SECRET, đang dùng khoá tạm cho môi trường phát triển.', {
+      module: 'auth',
+    });
   }
   return DEV_SECRET;
 }

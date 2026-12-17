@@ -3,11 +3,11 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const hpp = require('hpp');
-const morgan = require('morgan');
 
 const env = require('./config/env');
 const routes = require('./routes');
 const requestId = require('./middleware/requestId');
+const requestLogger = require('./middleware/requestLogger');
 const { parseQuery } = require('./middleware/querySanitizer');
 const { apiLimiter } = require('./middleware/rateLimit');
 const notFound = require('./middleware/notFound');
@@ -27,6 +27,11 @@ if (env.trustProxy) {
 
 // Mã yêu cầu: trả về client + dùng khi tra log lỗi.
 app.use(requestId);
+
+// Ghi log HTTP bằng winston (thay morgan từ WBS 5.6). Tắt khi chạy test.
+if (env.nodeEnv !== 'test') {
+  app.use(requestLogger);
+}
 
 app.use(
   helmet({
@@ -52,10 +57,6 @@ app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 50 
 
 // Chống HTTP Parameter Pollution cho body urlencoded (query xử lý ở `query parser` phía trên)
 app.use(hpp());
-
-if (env.nodeEnv !== 'test') {
-  app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
-}
 
 // File tĩnh (ảnh upload, favicon, robots.txt...)
 // Ảnh upload nằm ngoài repo (Server/public/uploads) và được phục vụ tại /uploads.

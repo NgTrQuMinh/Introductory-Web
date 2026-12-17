@@ -1,8 +1,8 @@
 const path = require('node:path');
 const dotenv = require('dotenv');
 
-// Nạp .env ở thư mục gốc của Server
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+// Nạp .env ở thư mục gốc của Server (quiet: không in dòng "injected env" lẫn vào log winston)
+dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
 /**
  * TRUST_PROXY: '' => false (chạy trực tiếp), '1' => số hop, 'loopback' => chuỗi Express hiểu.
@@ -69,6 +69,12 @@ const env = {
   },
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  // Ghi log (WBS 5.6): mức log + thư mục file log, tính từ Server/.
+  // Logger tự chuẩn hoá lại mức log; giá trị lạ quay về 'http'.
+  log: {
+    level: (process.env.LOG_LEVEL || 'http').trim().toLowerCase() || 'http',
+    dir: path.resolve(__dirname, '../../', (process.env.LOG_DIR || 'logs').trim() || 'logs'),
+  },
   // Số hop proxy tin cậy (đặt khi chạy sau nginx/Cloudflare để rate limit đọc đúng IP)
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   // Giới hạn tần suất (0.2 mục 6.2: login 10/15 phút, contact 5/10 phút)

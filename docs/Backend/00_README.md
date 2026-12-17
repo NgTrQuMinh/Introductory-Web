@@ -17,6 +17,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.3_Upload_Anh_Multer.md` | 5.3 | `POST /api/upload`: multer, chỉ admin, jpg/png/webp ≤ 2MB, kiểm chữ ký ảnh, phục vụ `/uploads` + 13 test | ✅ v1.0 |
 | `5.4_Thu_Vien_Anh.md` | 5.4 | Thư viện ảnh (F09): `GET/POST/PUT/DELETE /api/gallery`, xoá mềm, trang công khai `/thu-vien` + quản trị `/admin/thu-vien` upload/sắp xếp/ẩn/hiện + 17 test, 19 check CDP | ✅ v1.0 |
 | `5.5_Dat_Lich_Hen.md` | 5.5 | Đặt lịch hẹn: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`, chặn trùng giờ 409, honeypot + rate limit, `/dat-lich` + `/admin/lich-hen` + 18 test, 25 check CDP | ✅ v1.0 |
+| `5.6_Log_Loi_Winston.md` | 5.6 | Ghi log lỗi bằng winston: console + `logs/combined.log` + `logs/error.log` (JSON, xoay vòng), requestLogger thay morgan, `X-Request-Id` khớp log + 8 test, 33 check chạy thật | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -25,7 +26,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 3.2 Model messages/gallery/appointments     ✅ xong (appointments dùng lại từ 5.5)
 3.3 API items + categories + validate zod   ✅ xong
 3.4 Đăng nhập admin (JWT) + middleware      ✅ xong (API quản trị đã chặn 401)
-3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ✅ xong (105 test, smoke 28/28)
+3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ✅ xong (105 test, smoke 28/28; log chuyển sang winston từ 5.6)
 3.6 Script tạo tài khoản admin              ✅ xong (115 test)
 ```
 
@@ -39,6 +40,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 5.3 Upload ảnh: POST /api/upload (multer)        ✅ xong (13 test, ảnh thật hiện trên web)
 5.4 Thư viện ảnh: /api/gallery + /thu-vien       ✅ xong (17 test, 19/19 check CDP)
 5.5 Đặt lịch hẹn: chặn trùng giờ + admin        ✅ xong (18 test, 25/25 check CDP)
+5.6 Ghi log lỗi bằng winston                    ✅ xong (8 test, 33/33 check chạy thật)
 ```
 
 ## Quy ước
