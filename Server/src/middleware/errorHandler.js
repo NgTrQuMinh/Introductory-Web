@@ -1,4 +1,4 @@
-const env = require('../config/env');
+const { logger, serializeError } = require('../config/logger');
 
 /**
  * Chuyển lỗi của thư viện (body-parser, Mongoose) về lỗi 4xx có mã rõ ràng.
@@ -52,8 +52,8 @@ function describeKnownError(err) {
 
 /**
  * Xử lý lỗi tập trung cho toàn bộ API.
- * - 4xx: trả thông báo tiếng Việt + `details` nếu có, ghi log một dòng ngắn.
- * - 5xx: ghi log đầy đủ kèm mã yêu cầu, KHÔNG trả stack/chi tiết nội bộ ra ngoài.
+ * - 4xx: trả thông báo tiếng Việt + `details` nếu có, ghi log mức `warn` qua winston.
+ * - 5xx: ghi log mức `error` kèm stack + mã yêu cầu, KHÔNG trả stack/chi tiết nội bộ ra ngoài.
  */
 module.exports = function errorHandler(err, req, res, next) {
   // Nếu header đã gửi (vd: lỗi khi đang stream) thì để Express đóng kết nối.
@@ -74,16 +74,30 @@ module.exports = function errorHandler(err, req, res, next) {
     details = known.details || details;
   }
 
-  const logId = req.id || '-';
-  const where = `${req.method} ${req.originalUrl}`;
+  // Chỉ ghi metadata an toàn: không log body/header để tránh lộ mật khẩu, token.
+  const context = {
+    module: 'errorHandler',
+    requestId: req.id || '-',
+    method: req.method,
+    url: req.originalUrl,
+  };
 
   if (status >= 500) {
-    console.error(`[error] ${logId} ${where}`, err);
+    logger.error('Lỗi máy chủ khi xử lý yêu cầu', {
+      ...context,
+      status,
+      code: code || 'INTERNAL',
+      err: serializeError(err),
+    });
     message = 'Đã có lỗi xảy ra, vui lòng thử lại sau.';
     code = code || 'INTERNAL';
     details = undefined; // không lộ chi tiết nội bộ
-  } else if (env.nodeEnv !== 'test') {
-    console.warn(`[warn] ${logId} ${where} -> ${status} ${code || 'ERROR'}`);
+  } else {
+    logger.warn('Yêu cầu thất bại', {
+      ...context,
+      status,
+      code: code || 'ERROR',
+    });
   }
 
   const error = {

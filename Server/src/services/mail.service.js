@@ -1,6 +1,7 @@
 const nodemailer = require('nodemailer');
 
 const env = require('../config/env');
+const { logger, serializeError } = require('../config/logger');
 
 /** Chỉ tạo transporter khi thật sự cần, để máy chưa cấu hình SMTP vẫn khởi động bình thường. */
 let transporter = null;
@@ -141,8 +142,9 @@ async function sendContactNotification(message, options = {}) {
   if (!ready) {
     if (!warnedMissingConfig) {
       warnedMissingConfig = true;
-      console.warn(
-        '[mail] Chưa cấu hình SMTP_HOST/MAIL_TO — bỏ qua gửi mail báo chủ cơ sở. Tin nhắn vẫn được lưu.',
+      logger.warn(
+        'Chưa cấu hình SMTP_HOST/MAIL_TO — bỏ qua gửi mail báo chủ cơ sở. Tin nhắn vẫn được lưu.',
+        { module: 'mail' },
       );
     }
     return { sent: false, reason: 'unconfigured' };
@@ -150,7 +152,6 @@ async function sendContactNotification(message, options = {}) {
 
   const { subject, text, html } = renderContactEmail(message);
   const id = messageIdOf(message);
-  const requestId = options.requestId ? `${options.requestId} ` : '';
 
   try {
     const info = await (injected || getTransporter()).sendMail({
@@ -165,11 +166,14 @@ async function sendContactNotification(message, options = {}) {
     // Ethereal trả về mã xem trước; nhà cung cấp khác thì hàm này trả false.
     const previewUrl = nodemailer.getTestMessageUrl(info);
 
-    console.log(
-      `[mail] ${requestId}Đã gửi thông báo tin ${id || 'không rõ'} tới ${env.mail.to} (${info.messageId})${
-        previewUrl ? ` · xem trước: ${previewUrl}` : ''
-      }`,
-    );
+    logger.info('Đã gửi mail báo tin nhắn mới', {
+      module: 'mail',
+      requestId: options.requestId || undefined,
+      contactId: id || undefined,
+      messageId: info.messageId,
+      to: env.mail.to,
+      previewUrl: previewUrl || undefined,
+    });
 
     return {
       sent: true,
@@ -179,9 +183,14 @@ async function sendContactNotification(message, options = {}) {
     };
   } catch (error) {
     // Chỉ ghi mã lỗi + thông điệp; không in mật khẩu SMTP hay toàn bộ cấu hình.
-    console.error(
-      `[mail] ${requestId}Gửi thông báo tin ${id || 'không rõ'} thất bại: ${error.code || error.name}: ${error.message}`,
-    );
+    logger.error('Gửi mail báo tin nhắn thất bại', {
+      module: 'mail',
+      requestId: options.requestId || undefined,
+      contactId: id || undefined,
+      to: env.mail.to,
+      code: error.code || error.name,
+      err: serializeError(error),
+    });
     return { sent: false, reason: 'error' };
   }
 }
