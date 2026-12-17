@@ -1,7 +1,7 @@
 # Website giới thiệu Cà phê Nhà Gỗ
 
 Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose)**.
-Dự án mẫu cho quán cà phê — 4 trang công khai + 1 khu quản trị.
+Dự án mẫu cho quán cà phê — 5 trang công khai + 1 khu quản trị.
 
 > Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`).
 
@@ -63,12 +63,14 @@ npm run dev:client # chỉ chạy web
 | `/`               | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ) |
 | `/gioi-thieu`     | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
 | `/menu`           | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
+| `/thu-vien`       | Thư viện ảnh       | ✅ 5.4: lưới ảnh từ API, xem lớn           |
 | `/lien-he`        | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)        |
 | `/admin/login`    | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)          |
 | `/admin`          | Tổng quan quản trị | ✅ 4.6: bắt buộc đăng nhập, hiện phiên     |
 | `/admin/mon`      | Quản lý món        | ✅ 4.7: thêm, sửa, xoá mềm, hiện lại       |
 | `/admin/nhom-mon` | Quản lý nhóm món   | ✅ 4.7: CRUD nhóm, chặn xoá khi còn món    |
-| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; 4.7 đủ hai màn CRUD  |
+| `/admin/thu-vien` | Quản lý thư viện   | ✅ 5.4: upload, sửa, ẩn mềm, hiện lại      |
+| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; đủ 3 màn quản lý     |
 | `*`               | 404                | Đã có                                      |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
@@ -105,6 +107,14 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Chống spam: honeypot `website` (bot điền thì giả lập thành công, không ghi CSDL, không gửi mail), rate limit **5 lượt / 10 phút / IP**, IP chỉ lưu dạng SHA-256 kèm salt (không lưu IP thô), `isRead` luôn do server đặt.
 - Lỗi `400` gắn đúng ô, `429` báo “Bạn gửi hơi nhanh”; tin đã lưu hiện trong Atlas nhưng **chưa có màn hình đọc tin trong admin** (thuộc việc sau).
 
+### Trang Thư viện ảnh
+
+- `/thu-vien` lấy ảnh từ `GET /api/gallery` (chỉ ảnh đang hiện, sắp theo `order`); không hard-code ảnh.
+- Lưới 1 cột mobile / 2 cột tablet / 3 cột desktop, ảnh 4:3 `loading="lazy"` + chú thích; ảnh lỗi thay bằng ô “Ảnh chưa tải được”.
+- Có skeleton đang tải, lỗi + **Thử lại**, trạng thái trống “Thư viện ảnh đang được cập nhật”.
+- Bấm ảnh mở hộp xem lớn `<dialog>` (ảnh gốc + chú thích, đóng bằng Escape/bấm nền/nút đóng).
+- Menu công khai và footer có thêm mục “Thư viện” (`config/navigation.js`). Trang công khai `/thu-vien` là bổ sung so với sitemap `1.1` gốc vì F09 yêu cầu lưới ảnh công khai — xem `docs/Backend/5.4_Thu_Vien_Anh.md`.
+
 ### Khu quản trị
 
 - `/admin/login` là form thật, gọi `POST /api/auth/login`; token JWT 7 ngày lưu ở `localStorage` (khoá `nhago.token`), không lưu mật khẩu, không đưa token lên URL.
@@ -113,12 +123,13 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Bất kỳ API nào trả `401` (token hết hạn/bị thu hồi sau khi đổi mật khẩu) đều tự đăng xuất trong tab hiện tại.
 - Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
 - Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
-- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang hai màn quản lý; mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
-- Thanh nav quản trị (Tổng quan · Món · Nhóm món) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
+- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang các màn quản lý (món, nhóm món, thư viện); mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
+- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
 - `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
 - Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
 - `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
-- Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa sửa slug trong UI; ô ảnh vẫn nhập đường dẫn, chưa có nút chọn tệp — API `POST /api/upload` (WBS 5.3) đã sẵn sàng để nối vào.
+- Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa sửa slug trong UI; ô ảnh ở form món vẫn nhập đường dẫn (chưa có nút chọn tệp — dùng lại `api.uploadImage` như form thư viện khi cần).
+- `/admin/thu-vien`: danh sách gồm cả ảnh đang ẩn (`?includeInactive=true`), thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại: chọn tệp JPG/PNG/WebP ≤ 2MB → gọi `POST /api/upload` (WBS 5.3) rồi tự điền `/uploads/...`; vẫn nhập tay đường dẫn hoặc URL được; có ảnh xem trước, chú thích ≤ 200, thứ tự, checkbox “Đang hiển thị”. **Ẩn ảnh** là xoá mềm (`DELETE /api/gallery/:id`), ảnh vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**; tệp ảnh trên máy chủ không tự xoá.
 
 ## Dữ liệu mẫu (dev)
 
@@ -174,18 +185,18 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── auth/           # AuthProvider (phiên JWT), ProtectedRoute, auth-context
 │       ├── components/     # AppShell, header/footer, MobileMenu, AdminLayout,
 │       │                   # AdminDialog/AdminConfirmDialog/AdminNotice, AdminItemForm,
-│       │                   # AdminCategoryForm, FeaturedItems, MenuBrowser, MenuItemCard,
-│       │                   # ContactForm, OpeningHoursTable, OpeningStatus, LocationMap,
-│       │                   # AmenityIcon, BrandLogo, icons
+│       │                   # AdminCategoryForm, AdminGalleryForm, GalleryGrid, FeaturedItems,
+│       │                   # MenuBrowser, MenuItemCard, ContactForm, OpeningHoursTable,
+│       │                   # OpeningStatus, LocationMap, AmenityIcon, BrandLogo, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
 │       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang),
 │       │                   # useAdminCatalogue.js (nạp nhóm + món cho trang quản trị)
-│       ├── pages/          # Home, About, Menu, Contact, AdminLogin, AdminHome,
-│       │                   # AdminItems, AdminCategories, AdminNotFound, NotFound
+│       ├── pages/          # Home, About, Menu, Gallery, Contact, AdminLogin, AdminHome,
+│       │                   # AdminItems, AdminCategories, AdminGallery, AdminNotFound, NotFound
 │       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
 │       ├── utils/          # format.js (giá, ngày giờ), openingHours.js, ui.js (lớp ô/nút),
 │       │                   # formErrors.js (gắn lỗi 400 vào ô), ipHash.js (băm IP liên hệ)
-│       ├── validation/     # contact.js, login.js, admin-menu.js (client)
+│       ├── validation/     # contact.js, login.js, admin-menu.js, admin-gallery.js (client)
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
@@ -194,14 +205,15 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
 │       ├── config/         # env.js, db.js, upload.js (loại ảnh + dung lượng)
-│       ├── controller/     # health, auth, item, category, contact, upload
+│       ├── controller/     # health, auth, item, category, contact, upload, gallery
 │       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId, upload
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # health, auth, item, category, contact, upload
+│       ├── routes/         # health, auth, item, category, contact, upload, gallery
 │       ├── services/       # auth.service.js, item.service.js, category.service.js,
-│       │                   # contact.service.js, mail.service.js, upload.service.js
+│       │                   # contact.service.js, mail.service.js, upload.service.js,
+│       │                   # gallery.service.js
 │       ├── utils/          # ApiError, slugify, validators, token (JWT), ipHash
-│       ├── validation/     # schema zod cho auth/item/category/contact
+│       ├── validation/     # schema zod cho auth/item/category/contact/gallery
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
@@ -231,10 +243,15 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 | PUT    | `/api/items/:id`      | Sửa món 🔒                                        | 200 / 401             |
 | DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                               | 200 / 401             |
 | POST   | `/api/upload`         | Tải 1 ảnh JPG/PNG/WebP ≤ 2MB, trả `/uploads/…` 🔒 | 201 / 400 / 401 / 413 |
+| GET    | `/api/gallery`        | Thư viện ảnh công khai (chỉ ảnh đang hiện)        | 200                   |
+| POST   | `/api/gallery`        | Thêm ảnh thư viện 🔒                              | 201 / 400 / 401       |
+| PUT    | `/api/gallery/:id`    | Sửa ảnh, ẩn/hiện lại ảnh 🔒                       | 200 / 400 / 401 / 404 |
+| DELETE | `/api/gallery/:id`    | Ẩn ảnh (xoá mềm) 🔒                               | 200 / 401 / 404       |
 
 🔒 = cần header `Authorization: Bearer <token>` từ `POST /api/auth/login` (WBS 3.4).
 
 Bộ lọc `GET /api/items`: `?category=<id-hoặc-slug>&q=<từ khoá>&page=1&limit=20&includeInactive=true`.
+`GET /api/gallery?includeInactive=true` trả cả ảnh đã ẩn cho màn quản trị.
 `includeInactive=true` (xem cả mục đã ẩn) cũng yêu cầu token; không token → 401.
 
 Mọi lỗi trả về cùng một định dạng:
@@ -258,6 +275,7 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 | Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                      |
 | Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây       |
 | Upload ảnh    | Chỉ admin; whitelist MIME + kiểm chữ ký nhị phân; ≤ 2MB; tên file server sinh (không path traversal) |
+| Thư viện ảnh  | Ghi cần admin; `imageUrl` chỉ nhận `/…` hoặc `http(s)://` (chặn `javascript:`, `data:`); xoá mềm     |
 
 Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
 
@@ -274,6 +292,7 @@ Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi t
 | Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server              |
 | Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem log `[mail]`, sửa `SMTP_*` trong `Server/.env`  |
 | Upload báo `400 Chỉ hỗ trợ ảnh…`     | Gửi file không phải JPG/PNG/WebP hoặc sai tên trường        | Dùng đúng trường `image`, đúng 1 file, loại ảnh hợp lệ              |
+| Thêm ảnh báo `400 Đường dẫn ảnh…`    | `imageUrl` trống, không bắt đầu bằng `/`/`http(s)://`       | Chọn tệp để upload hoặc nhập đường dẫn `/uploads/…`, `/images/…`    |
 | Upload báo `413 Ảnh tối đa 2MB`      | Ảnh vượt `UPLOAD_MAX_BYTES`                                 | Nén ảnh hoặc nâng `UPLOAD_MAX_BYTES` trong `Server/.env`            |
 | Ảnh `/uploads/…` trả 404             | Thiếu file trên đĩa hoặc `UPLOAD_DIR` trỏ sai thư mục       | Kiểm tra `UPLOAD_DIR`, file phải nằm trong thư mục đó               |
 | Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                      | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |

@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider.jsx';
 import AppShell from './components/AppShell.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import GalleryPage from './pages/GalleryPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -19,6 +20,7 @@ const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.jsx'));
 const AdminNotFoundPage = lazy(() => import('./pages/AdminNotFoundPage.jsx'));
 const AdminItemsPage = lazy(() => import('./pages/AdminItemsPage.jsx'));
 const AdminCategoriesPage = lazy(() => import('./pages/AdminCategoriesPage.jsx'));
+const AdminGalleryPage = lazy(() => import('./pages/AdminGalleryPage.jsx'));
 
 function RouteFallback() {
   return (
@@ -41,11 +43,13 @@ function RouteFallback() {
  *   /              trang chủ
  *   /gioi-thieu    giới thiệu
  *   /menu          menu
+ *   /thu-vien      thư viện ảnh (WBS 5.4)
  *   /lien-he       liên hệ
  *   /admin/login   đăng nhập quản trị (công khai)
  *   /admin         tổng quan
  *   /admin/mon     quản lý món (WBS 4.7)
  *   /admin/nhom-mon quản lý nhóm món (WBS 4.7)
+ *   /admin/thu-vien quản lý thư viện ảnh (WBS 5.4)
  *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
  * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6; CRUD 4.7.
  */
@@ -59,6 +63,7 @@ export default function App() {
               <Route index element={<HomePage />} />
               <Route path="gioi-thieu" element={<AboutPage />} />
               <Route path="menu" element={<MenuPage />} />
+              <Route path="thu-vien" element={<GalleryPage />} />
               <Route path="lien-he" element={<ContactPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
@@ -70,6 +75,7 @@ export default function App() {
                 <Route index element={<AdminHomePage />} />
                 <Route path="mon" element={<AdminItemsPage />} />
                 <Route path="nhom-mon" element={<AdminCategoriesPage />} />
+                <Route path="thu-vien" element={<AdminGalleryPage />} />
                 <Route path="*" element={<AdminNotFoundPage />} />
               </Route>
             </Route>

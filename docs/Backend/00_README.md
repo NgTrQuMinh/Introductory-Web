@@ -15,6 +15,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.1_API_Lien_he.md` | 5.1 | `POST /api/contact`: zod, lưu `messages`, honeypot, rate limit 5/10 phút, băm IP + 12 test | ✅ v1.0 |
 | `5.2_Mail_Bao_Chu_Quan.md` | 5.2 | Gửi mail báo chủ quán bằng nodemailer: SMTP, reply-to, escape HTML, mail lỗi vẫn lưu tin + 9 test | ✅ v1.0 |
 | `5.3_Upload_Anh_Multer.md` | 5.3 | `POST /api/upload`: multer, chỉ admin, jpg/png/webp ≤ 2MB, kiểm chữ ký ảnh, phục vụ `/uploads` + 13 test | ✅ v1.0 |
+| `5.4_Thu_Vien_Anh.md` | 5.4 | Thư viện ảnh (F09): `GET/POST/PUT/DELETE /api/gallery`, xoá mềm, trang công khai `/thu-vien` + quản trị `/admin/thu-vien` upload/sắp xếp/ẩn/hiện + 17 test, 19 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -35,6 +36,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 5.1 API liên hệ: POST /api/contact lưu messages   ✅ xong (12 test)
 5.2 Mail báo chủ cơ sở bằng nodemailer           ✅ xong (9 test, SMTP thật)
 5.3 Upload ảnh: POST /api/upload (multer)        ✅ xong (13 test, ảnh thật hiện trên web)
+5.4 Thư viện ảnh: /api/gallery + /thu-vien       ✅ xong (17 test, 19/19 check CDP)
 ```
 
 ## Quy ước

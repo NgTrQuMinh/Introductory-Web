@@ -81,6 +81,33 @@ export default function AdminHomePage() {
           </Link>
         </div>
       </section>
+
+      <section
+        aria-labelledby="quan-ly-thu-vien"
+        className="mt-4 rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="quan-ly-thu-vien" className="text-xl">
+          Thư viện ảnh
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Tải ảnh lên, đặt chú thích và thứ tự. Ảnh đang hiển thị xuất hiện trên trang “Thư viện
+          ảnh” của website.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/admin/thu-vien"
+            className="inline-flex min-h-11 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            Quản lý thư viện
+          </Link>
+          <Link
+            to="/thu-vien"
+            className="inline-flex min-h-11 items-center rounded-md border border-line px-4 text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-700"
+          >
+            Xem trang Thư viện
+          </Link>
+        </div>
+      </section>
     </section>
   );
 }

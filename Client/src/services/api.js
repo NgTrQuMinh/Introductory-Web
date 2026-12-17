@@ -31,6 +31,21 @@ export const api = {
   /** POST /api/contact — lưu tin nhắn liên hệ vào `messages` (WBS 5.1). */
   sendContact: async (payload) => unwrap(await http.post('/contact', payload)),
 
+  /** POST /api/upload — tải một ảnh JPG/PNG/WebP lên máy chủ, trả `{ url, filename, ... }` (WBS 5.3). */
+  uploadImage: async (file) => {
+    const form = new FormData();
+    form.append('image', file);
+    return unwrap(
+      await http.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } }),
+    );
+  },
+
+  /** Thư viện ảnh (WBS 5.4): khách chỉ thấy ảnh đang hiện; admin thêm `includeInactive=true`. */
+  listGallery: async (params) => unwrap(await http.get('/gallery', { params })),
+  createGallery: async (payload) => unwrap(await http.post('/gallery', payload)),
+  updateGallery: async (id, payload) => unwrap(await http.put(`/gallery/${id}`, payload)),
+  deleteGallery: async (id) => unwrap(await http.delete(`/gallery/${id}`)),
+
   /** POST /api/auth/login */
   login: async (credentials) => unwrap(await http.post('/auth/login', credentials)),
 
