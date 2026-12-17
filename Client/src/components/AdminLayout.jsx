@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context.js';
 import BrandLogo from './BrandLogo.jsx';
@@ -28,6 +29,44 @@ function navClass({ isActive }) {
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const navRef = useRef(null);
+
+  // Trên màn hẹp thanh nav cuộn ngang: đưa tab đang mở vào giữa vùng nhìn thấy để không bị khuất.
+  useEffect(() => {
+    const container = navRef.current;
+    if (!container) return undefined;
+
+    let cancelled = false;
+    const alignActive = () => {
+      if (cancelled) return;
+      const active = container.querySelector('[aria-current="page"]');
+      if (!active) return;
+
+      if (container.scrollWidth <= container.clientWidth) {
+        container.scrollLeft = 0;
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const activeLeft = activeRect.left - containerRect.left + container.scrollLeft;
+      container.scrollLeft = Math.max(
+        0,
+        activeLeft - (container.clientWidth - activeRect.width) / 2,
+      );
+    };
+
+    alignActive();
+    // Font web tải xong hoặc xoay màn hình có thể đổi độ rộng tab -> căn lại.
+    document.fonts?.ready.then(alignActive);
+    window.addEventListener('resize', alignActive);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', alignActive);
+    };
+  }, [location.pathname]);
 
   function handleLogout() {
     logout();
@@ -82,7 +121,10 @@ export default function AdminLayout() {
       </header>
 
       <nav aria-label="Điều hướng quản trị" className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={navRef}
+          className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
+        >
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
               {item.label}

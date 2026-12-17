@@ -48,6 +48,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 
 ```
 6.1 Test API bằng Jest + Supertest              ✅ xong (18 test API, tổng 218 test)
+6.2 Test giao diện thiết bị + danh sách lỗi     ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng mobile, 182 lượt quét sạch; chờ test điện thoại thật — xem docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md)
 ```
 
 ## Quy ước

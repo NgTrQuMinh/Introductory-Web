@@ -133,7 +133,11 @@ export default function AdminLoginPage() {
 
       <section className="relative w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-lg sm:p-8">
         <div className="flex justify-center">
-          <Link to="/" aria-label="Cà phê Nhà Gỗ — về trang chủ" className="rounded-md">
+          <Link
+            to="/"
+            aria-label="Cà phê Nhà Gỗ — về trang chủ"
+            className="inline-flex min-h-11 items-center justify-center rounded-md"
+          >
             <BrandLogo />
           </Link>
         </div>

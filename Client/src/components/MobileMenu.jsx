@@ -96,7 +96,7 @@ export default function MobileMenu({ open, onClose }) {
         aria-labelledby="mobile-menu-title"
         className="absolute inset-y-0 right-0 flex w-4/5 max-w-xs flex-col overflow-y-auto bg-surface shadow-lg motion-safe:animate-[menu-panel-in_180ms_ease-out]"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+        <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-4">
           <h2 id="mobile-menu-title" className="sr-only">
             Menu chính
           </h2>
