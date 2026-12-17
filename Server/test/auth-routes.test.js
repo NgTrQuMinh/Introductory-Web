@@ -44,6 +44,10 @@ describe('chặn API quản trị khi chưa đăng nhập', () => {
     ['PUT', `/api/items/${ITEM_ID}`, { price: 2 }],
     ['DELETE', `/api/items/${ITEM_ID}`, undefined],
     ['POST', '/api/upload', undefined],
+    ['POST', '/api/gallery', { imageUrl: '/uploads/a.png' }],
+    ['PUT', `/api/gallery/${ITEM_ID}`, { caption: 'Ảnh quán' }],
+    ['DELETE', `/api/gallery/${ITEM_ID}`, undefined],
+    ['GET', '/api/gallery?includeInactive=true', undefined],
     ['POST', '/api/categories', { name: 'Trà' }],
     ['PUT', `/api/categories/${ITEM_ID}`, { name: 'Trà' }],
     ['DELETE', `/api/categories/${ITEM_ID}`, undefined],
@@ -115,5 +119,7 @@ describe('điểm vào API', () => {
     assert.ok(endpoints.includes('GET /api/auth/me (cần đăng nhập)'));
     assert.ok(endpoints.includes('POST /api/items (cần đăng nhập)'));
     assert.ok(endpoints.includes('POST /api/upload (cần đăng nhập)'));
+    assert.ok(endpoints.includes('GET /api/gallery'));
+    assert.ok(endpoints.includes('POST /api/gallery (cần đăng nhập)'));
   });
 });

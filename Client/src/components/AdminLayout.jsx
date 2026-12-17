@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Tổng quan', end: true },
   { to: '/admin/mon', label: 'Món' },
   { to: '/admin/nhom-mon', label: 'Nhóm món' },
+  { to: '/admin/thu-vien', label: 'Thư viện' },
 ];
 
 function navClass({ isActive }) {
