@@ -183,13 +183,16 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
-npm test             # test server (node:test), không cần CSDL
+npm test             # test server: node:test (200 test) + Jest API (18 test), không cần Atlas
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
 ```
 
 Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên các file đã stage.
+
+- `npm run test:unit --workspace server` — test đơn vị `node:test` trong `Server/test/`, không cần CSDL.
+- `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md`.
 
 ## Cấu trúc
 
@@ -223,6 +226,9 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 ├── Server/                 # Express + Mongoose
 │   ├── public/             # file tĩnh (favicon, robots.txt); uploads/ = ảnh thật (gitignore)
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
+│   ├── test/               # test đơn vị node:test (không cần CSDL)
+│   ├── test-api/           # test API Jest + Supertest (MongoDB trong bộ nhớ)
+│   ├── jest.config.js      # cấu hình Jest cho test-api/*.spec.js
 │   └── src/
 │       ├── config/         # env.js, db.js, logger.js (winston), upload.js (loại ảnh + dung lượng)
 │       ├── controller/     # health, auth, item, category, contact, upload, gallery, appointment

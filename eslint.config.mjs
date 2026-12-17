@@ -31,6 +31,14 @@ export default [
     },
   },
 
+  // ---------- Server: test API (Jest + Supertest) ----------
+  {
+    files: ['Server/test-api/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.jest },
+    },
+  },
+
   // ---------- Client: React (ESM + JSX) ----------
   {
     files: ['Client/**/*.{js,jsx}'],
