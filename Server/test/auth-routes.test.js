@@ -48,6 +48,8 @@ describe('chặn API quản trị khi chưa đăng nhập', () => {
     ['PUT', `/api/gallery/${ITEM_ID}`, { caption: 'Ảnh quán' }],
     ['DELETE', `/api/gallery/${ITEM_ID}`, undefined],
     ['GET', '/api/gallery?includeInactive=true', undefined],
+    ['GET', '/api/appointments', undefined],
+    ['PATCH', `/api/appointments/${ITEM_ID}/status`, { status: 'confirmed' }],
     ['POST', '/api/categories', { name: 'Trà' }],
     ['PUT', `/api/categories/${ITEM_ID}`, { name: 'Trà' }],
     ['DELETE', `/api/categories/${ITEM_ID}`, undefined],
@@ -121,5 +123,8 @@ describe('điểm vào API', () => {
     assert.ok(endpoints.includes('POST /api/upload (cần đăng nhập)'));
     assert.ok(endpoints.includes('GET /api/gallery'));
     assert.ok(endpoints.includes('POST /api/gallery (cần đăng nhập)'));
+    assert.ok(endpoints.includes('POST /api/appointments'));
+    assert.ok(endpoints.includes('GET /api/appointments (cần đăng nhập)'));
+    assert.ok(endpoints.includes('PATCH /api/appointments/:id/status (cần đăng nhập)'));
   });
 });

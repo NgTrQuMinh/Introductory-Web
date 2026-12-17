@@ -10,6 +10,7 @@ export default function AdminConfirmDialog({
   title,
   message,
   confirmLabel = 'Xoá',
+  cancelLabel = 'Huỷ',
   busyLabel = 'Đang xử lý…',
   busy = false,
   error,
@@ -32,7 +33,7 @@ export default function AdminConfirmDialog({
 
       <div className="mt-6 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={onCancel} disabled={busy} className={secondaryButtonClass()}>
-          Huỷ
+          {cancelLabel}
         </button>
         <button
           type="button"

@@ -4,5 +4,6 @@ export const NAV_ITEMS = [
   { to: '/gioi-thieu', label: 'Giới thiệu' },
   { to: '/menu', label: 'Menu' },
   { to: '/thu-vien', label: 'Thư viện' },
+  { to: '/dat-lich', label: 'Đặt lịch' },
   { to: '/lien-he', label: 'Liên hệ' },
 ];

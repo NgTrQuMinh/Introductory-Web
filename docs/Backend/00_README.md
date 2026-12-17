@@ -16,12 +16,13 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.2_Mail_Bao_Chu_Quan.md` | 5.2 | Gửi mail báo chủ quán bằng nodemailer: SMTP, reply-to, escape HTML, mail lỗi vẫn lưu tin + 9 test | ✅ v1.0 |
 | `5.3_Upload_Anh_Multer.md` | 5.3 | `POST /api/upload`: multer, chỉ admin, jpg/png/webp ≤ 2MB, kiểm chữ ký ảnh, phục vụ `/uploads` + 13 test | ✅ v1.0 |
 | `5.4_Thu_Vien_Anh.md` | 5.4 | Thư viện ảnh (F09): `GET/POST/PUT/DELETE /api/gallery`, xoá mềm, trang công khai `/thu-vien` + quản trị `/admin/thu-vien` upload/sắp xếp/ẩn/hiện + 17 test, 19 check CDP | ✅ v1.0 |
+| `5.5_Dat_Lich_Hen.md` | 5.5 | Đặt lịch hẹn: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`, chặn trùng giờ 409, honeypot + rate limit, `/dat-lich` + `/admin/lich-hen` + 18 test, 25 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
 ```
 3.1 Model users/categories/items/settings   ✅ xong
-3.2 Model messages/gallery/appointments     ✅ xong (appointments chưa dùng — P3)
+3.2 Model messages/gallery/appointments     ✅ xong (appointments dùng lại từ 5.5)
 3.3 API items + categories + validate zod   ✅ xong
 3.4 Đăng nhập admin (JWT) + middleware      ✅ xong (API quản trị đã chặn 401)
 3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ✅ xong (105 test, smoke 28/28)
@@ -37,6 +38,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 5.2 Mail báo chủ cơ sở bằng nodemailer           ✅ xong (9 test, SMTP thật)
 5.3 Upload ảnh: POST /api/upload (multer)        ✅ xong (13 test, ảnh thật hiện trên web)
 5.4 Thư viện ảnh: /api/gallery + /thu-vien       ✅ xong (17 test, 19/19 check CDP)
+5.5 Đặt lịch hẹn: chặn trùng giờ + admin        ✅ xong (18 test, 25/25 check CDP)
 ```
 
 ## Quy ước

@@ -77,6 +77,9 @@ const env = {
     contactWindowMs: Number(process.env.RATE_LIMIT_CONTACT_WINDOW_MS) || 10 * 60 * 1000,
     loginMax: Number(process.env.RATE_LIMIT_LOGIN_MAX) || 10,
     contactMax: Number(process.env.RATE_LIMIT_CONTACT_MAX) || 5,
+    // Đặt lịch (WBS 5.5): mặc định 5 lượt / 10 phút mỗi IP, cùng mức với form liên hệ.
+    appointmentWindowMs: Number(process.env.RATE_LIMIT_APPOINTMENT_WINDOW_MS) || 10 * 60 * 1000,
+    appointmentMax: Number(process.env.RATE_LIMIT_APPOINTMENT_MAX) || 5,
     globalMax: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 600,
   },
 };

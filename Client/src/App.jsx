@@ -9,8 +9,9 @@ import HomePage from './pages/HomePage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
-// Trang Liên hệ mang theo react-hook-form + zod, chỉ tải khi khách thật sự mở form.
+// Trang Liên hệ và Đặt lịch mang theo react-hook-form + zod, chỉ tải khi khách thật sự mở form.
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
+const AppointmentPage = lazy(() => import('./pages/AppointmentPage.jsx'));
 
 // Khu quản trị tách khỏi gói tải ban đầu của khách xem web công khai.
 const ProtectedRoute = lazy(() => import('./auth/ProtectedRoute.jsx'));
@@ -21,6 +22,7 @@ const AdminNotFoundPage = lazy(() => import('./pages/AdminNotFoundPage.jsx'));
 const AdminItemsPage = lazy(() => import('./pages/AdminItemsPage.jsx'));
 const AdminCategoriesPage = lazy(() => import('./pages/AdminCategoriesPage.jsx'));
 const AdminGalleryPage = lazy(() => import('./pages/AdminGalleryPage.jsx'));
+const AdminAppointmentsPage = lazy(() => import('./pages/AdminAppointmentsPage.jsx'));
 
 function RouteFallback() {
   return (
@@ -44,12 +46,14 @@ function RouteFallback() {
  *   /gioi-thieu    giới thiệu
  *   /menu          menu
  *   /thu-vien      thư viện ảnh (WBS 5.4)
+ *   /dat-lich      đặt lịch hẹn (WBS 5.5)
  *   /lien-he       liên hệ
  *   /admin/login   đăng nhập quản trị (công khai)
  *   /admin         tổng quan
  *   /admin/mon     quản lý món (WBS 4.7)
  *   /admin/nhom-mon quản lý nhóm món (WBS 4.7)
  *   /admin/thu-vien quản lý thư viện ảnh (WBS 5.4)
+ *   /admin/lich-hen quản lý lịch hẹn (WBS 5.5)
  *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
  * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6; CRUD 4.7.
  */
@@ -64,6 +68,7 @@ export default function App() {
               <Route path="gioi-thieu" element={<AboutPage />} />
               <Route path="menu" element={<MenuPage />} />
               <Route path="thu-vien" element={<GalleryPage />} />
+              <Route path="dat-lich" element={<AppointmentPage />} />
               <Route path="lien-he" element={<ContactPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
@@ -76,6 +81,7 @@ export default function App() {
                 <Route path="mon" element={<AdminItemsPage />} />
                 <Route path="nhom-mon" element={<AdminCategoriesPage />} />
                 <Route path="thu-vien" element={<AdminGalleryPage />} />
+                <Route path="lich-hen" element={<AdminAppointmentsPage />} />
                 <Route path="*" element={<AdminNotFoundPage />} />
               </Route>
             </Route>
