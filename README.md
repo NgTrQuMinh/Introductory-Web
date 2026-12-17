@@ -1,7 +1,7 @@
 # Website giới thiệu Cà phê Nhà Gỗ
 
 Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose)**.
-Dự án mẫu cho quán cà phê — 5 trang công khai + 1 khu quản trị.
+Dự án mẫu cho quán cà phê — 6 trang công khai + 1 khu quản trị.
 
 > Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`).
 
@@ -64,13 +64,15 @@ npm run dev:client # chỉ chạy web
 | `/gioi-thieu`     | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
 | `/menu`           | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
 | `/thu-vien`       | Thư viện ảnh       | ✅ 5.4: lưới ảnh từ API, xem lớn           |
+| `/dat-lich`       | Đặt lịch hẹn       | ✅ 5.5: form, chặn trùng giờ 409           |
 | `/lien-he`        | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)        |
 | `/admin/login`    | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)          |
 | `/admin`          | Tổng quan quản trị | ✅ 4.6: bắt buộc đăng nhập, hiện phiên     |
 | `/admin/mon`      | Quản lý món        | ✅ 4.7: thêm, sửa, xoá mềm, hiện lại       |
 | `/admin/nhom-mon` | Quản lý nhóm món   | ✅ 4.7: CRUD nhóm, chặn xoá khi còn món    |
 | `/admin/thu-vien` | Quản lý thư viện   | ✅ 5.4: upload, sửa, ẩn mềm, hiện lại      |
-| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; đủ 3 màn quản lý     |
+| `/admin/lich-hen` | Quản lý lịch hẹn   | ✅ 5.5: lọc, xác nhận, huỷ, hoàn tất       |
+| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; đủ 4 màn quản lý     |
 | `*`               | 404                | Đã có                                      |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
@@ -115,6 +117,14 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Bấm ảnh mở hộp xem lớn `<dialog>` (ảnh gốc + chú thích, đóng bằng Escape/bấm nền/nút đóng).
 - Menu công khai và footer có thêm mục “Thư viện” (`config/navigation.js`). Trang công khai `/thu-vien` là bổ sung so với sitemap `1.1` gốc vì F09 yêu cầu lưới ảnh công khai — xem `docs/Backend/5.4_Thu_Vien_Anh.md`.
 
+### Trang Đặt lịch hẹn
+
+- `/dat-lich` gửi `POST /api/appointments`: họ tên, SĐT, dịch vụ/mục đích (gợi ý bằng `datalist`), ngày hẹn (hôm nay → +90 ngày theo giờ Việt Nam), giờ `HH:mm`, ghi chú ≤ 500. Lỗi tiếng Việt dưới từng ô; hẹn hôm nay phải sau giờ hiện tại.
+- Chặn trùng giờ: cùng ngày + giờ đang có lịch `pending`/`confirmed` → server trả `409 CONFLICT`; form báo “Khung giờ này đã có lịch hẹn.” ngay dưới ô giờ và focus lại ô giờ. Lịch đã huỷ/hoàn tất mở lại khung giờ cho khách khác.
+- Thành công thay form bằng khối “Đã gửi yêu cầu đặt lịch!” kèm ngày/giờ + nút **Đặt lịch khác**; chưa gửi mail cho chủ quán (khác form liên hệ).
+- Chống spam: honeypot `website` + rate limit **5 lượt / 10 phút / IP** (`RATE_LIMIT_APPOINTMENT_*`); `status` do server quyết định (`pending`), client không tự đặt được; phản hồi chỉ gồm `{ id, status, date, time }`.
+- Trang công khai `/dat-lich` và trang quản trị `/admin/lich-hen` là bổ sung ở WBS 5.5 dù `0.1`/`0.2`/`0.3` gốc xếp đặt lịch vào P3 — xem `docs/Backend/5.5_Dat_Lich_Hen.md`.
+
 ### Khu quản trị
 
 - `/admin/login` là form thật, gọi `POST /api/auth/login`; token JWT 7 ngày lưu ở `localStorage` (khoá `nhago.token`), không lưu mật khẩu, không đưa token lên URL.
@@ -123,13 +133,14 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Bất kỳ API nào trả `401` (token hết hạn/bị thu hồi sau khi đổi mật khẩu) đều tự đăng xuất trong tab hiện tại.
 - Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
 - Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
-- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang các màn quản lý (món, nhóm món, thư viện); mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
-- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
+- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) kèm lối tắt sang các màn quản lý (món, nhóm món, thư viện, lịch hẹn); mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
+- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện · Lịch hẹn) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại.
 - `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
 - Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
 - `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
 - Giá nhập được `25.000` nhưng lưu số nguyên `25000`; mô tả/ảnh để trống vẫn lưu được (gửi chuỗi rỗng). Danh sách tải tối đa 100 món/lần, chưa sửa slug trong UI; ô ảnh ở form món vẫn nhập đường dẫn (chưa có nút chọn tệp — dùng lại `api.uploadImage` như form thư viện khi cần).
 - `/admin/thu-vien`: danh sách gồm cả ảnh đang ẩn (`?includeInactive=true`), thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại: chọn tệp JPG/PNG/WebP ≤ 2MB → gọi `POST /api/upload` (WBS 5.3) rồi tự điền `/uploads/...`; vẫn nhập tay đường dẫn hoặc URL được; có ảnh xem trước, chú thích ≤ 200, thứ tự, checkbox “Đang hiển thị”. **Ẩn ảnh** là xoá mềm (`DELETE /api/gallery/:id`), ảnh vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**; tệp ảnh trên máy chủ không tự xoá.
+- `/admin/lich-hen`: danh sách lịch khách gửi (`GET /api/appointments`), thống kê tổng · chờ xác nhận · đã xác nhận · hoàn tất · đã huỷ, lọc trạng thái/ngày tại chỗ. Đổi trạng thái bằng select (`PATCH /api/appointments/:id/status`) lưu ngay; riêng chọn **Đã huỷ** hỏi xác nhận. Mở lại lịch đã huỷ khi khung giờ đã có lịch khác → `409` hiện nguyên văn thông báo, trạng thái cũ giữ nguyên.
 
 ## Dữ liệu mẫu (dev)
 
@@ -185,18 +196,21 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── auth/           # AuthProvider (phiên JWT), ProtectedRoute, auth-context
 │       ├── components/     # AppShell, header/footer, MobileMenu, AdminLayout,
 │       │                   # AdminDialog/AdminConfirmDialog/AdminNotice, AdminItemForm,
-│       │                   # AdminCategoryForm, AdminGalleryForm, GalleryGrid, FeaturedItems,
+│       │                   # AdminCategoryForm, AdminGalleryForm, AppointmentForm,
+│       │                   # AppointmentStatusBadge, GalleryGrid, FeaturedItems,
 │       │                   # MenuBrowser, MenuItemCard, ContactForm, OpeningHoursTable,
 │       │                   # OpeningStatus, LocationMap, AmenityIcon, BrandLogo, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
 │       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang),
 │       │                   # useAdminCatalogue.js (nạp nhóm + món cho trang quản trị)
-│       ├── pages/          # Home, About, Menu, Gallery, Contact, AdminLogin, AdminHome,
-│       │                   # AdminItems, AdminCategories, AdminGallery, AdminNotFound, NotFound
+│       ├── pages/          # Home, About, Menu, Gallery, Appointment, Contact, AdminLogin,
+│       │                   # AdminHome, AdminItems, AdminCategories, AdminGallery,
+│       │                   # AdminAppointments, AdminNotFound, NotFound
 │       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
 │       ├── utils/          # format.js (giá, ngày giờ), openingHours.js, ui.js (lớp ô/nút),
-│       │                   # formErrors.js (gắn lỗi 400 vào ô), ipHash.js (băm IP liên hệ)
-│       ├── validation/     # contact.js, login.js, admin-menu.js, admin-gallery.js (client)
+│       │                   # formErrors.js (gắn lỗi 400 vào ô), appointmentStatus.js,
+│       │                   # ipHash.js (băm IP liên hệ)
+│       ├── validation/     # contact.js, appointment.js, login.js, admin-menu.js, admin-gallery.js
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
@@ -205,15 +219,15 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
 │       ├── config/         # env.js, db.js, upload.js (loại ảnh + dung lượng)
-│       ├── controller/     # health, auth, item, category, contact, upload, gallery
+│       ├── controller/     # health, auth, item, category, contact, upload, gallery, appointment
 │       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId, upload
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # health, auth, item, category, contact, upload, gallery
+│       ├── routes/         # health, auth, item, category, contact, upload, gallery, appointment
 │       ├── services/       # auth.service.js, item.service.js, category.service.js,
 │       │                   # contact.service.js, mail.service.js, upload.service.js,
-│       │                   # gallery.service.js
+│       │                   # gallery.service.js, appointment.service.js
 │       ├── utils/          # ApiError, slugify, validators, token (JWT), ipHash
-│       ├── validation/     # schema zod cho auth/item/category/contact/gallery
+│       ├── validation/     # schema zod cho auth/item/category/contact/gallery/appointment
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
@@ -224,35 +238,39 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ## API hiện có
 
-| Method | Đường dẫn             | Mô tả                                             | Kết quả               |
-| ------ | --------------------- | ------------------------------------------------- | --------------------- |
-| GET    | `/api`                | Thông tin API + danh sách endpoint                | 200                   |
-| GET    | `/api/health`         | Trạng thái server + DB                            | 200                   |
-| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa                    | 200 / 503             |
-| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                      | 200 / 401 / 429       |
-| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                       | 200 / 401             |
-| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒                 | 200 / 400             |
-| GET    | `/api/categories`     | Nhóm món đang hiển thị                            | 200                   |
-| POST   | `/api/categories`     | Thêm nhóm 🔒                                      | 201 / 401             |
-| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                       | 200 / 401             |
-| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒       | 200 / 401 / 409       |
-| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang            | 200                   |
-| GET    | `/api/items/:slug`    | Chi tiết món theo slug                            | 200 / 404             |
-| POST   | `/api/contact`        | Gửi liên hệ, lưu `messages`, mail báo chủ quán    | 201 / 400 / 429       |
-| POST   | `/api/items`          | Thêm món 🔒                                       | 201 / 401             |
-| PUT    | `/api/items/:id`      | Sửa món 🔒                                        | 200 / 401             |
-| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                               | 200 / 401             |
-| POST   | `/api/upload`         | Tải 1 ảnh JPG/PNG/WebP ≤ 2MB, trả `/uploads/…` 🔒 | 201 / 400 / 401 / 413 |
-| GET    | `/api/gallery`        | Thư viện ảnh công khai (chỉ ảnh đang hiện)        | 200                   |
-| POST   | `/api/gallery`        | Thêm ảnh thư viện 🔒                              | 201 / 400 / 401       |
-| PUT    | `/api/gallery/:id`    | Sửa ảnh, ẩn/hiện lại ảnh 🔒                       | 200 / 400 / 401 / 404 |
-| DELETE | `/api/gallery/:id`    | Ẩn ảnh (xoá mềm) 🔒                               | 200 / 401 / 404       |
+| Method | Đường dẫn                      | Mô tả                                             | Kết quả                     |
+| ------ | ------------------------------ | ------------------------------------------------- | --------------------------- |
+| GET    | `/api`                         | Thông tin API + danh sách endpoint                | 200                         |
+| GET    | `/api/health`                  | Trạng thái server + DB                            | 200                         |
+| GET    | `/api/health/ready`            | Readiness: DB đã sẵn sàng chưa                    | 200 / 503                   |
+| POST   | `/api/auth/login`              | Đăng nhập admin → JWT 7 ngày                      | 200 / 401 / 429             |
+| GET    | `/api/auth/me`                 | Admin của phiên hiện tại 🔒                       | 200 / 401                   |
+| PUT    | `/api/auth/password`           | Đổi mật khẩu, thu hồi token cũ 🔒                 | 200 / 400                   |
+| GET    | `/api/categories`              | Nhóm món đang hiển thị                            | 200                         |
+| POST   | `/api/categories`              | Thêm nhóm 🔒                                      | 201 / 401                   |
+| PUT    | `/api/categories/:id`          | Sửa nhóm 🔒                                       | 200 / 401                   |
+| DELETE | `/api/categories/:id`          | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒       | 200 / 401 / 409             |
+| GET    | `/api/items`                   | Danh sách món, lọc/tìm kiếm/phân trang            | 200                         |
+| GET    | `/api/items/:slug`             | Chi tiết món theo slug                            | 200 / 404                   |
+| POST   | `/api/contact`                 | Gửi liên hệ, lưu `messages`, mail báo chủ quán    | 201 / 400 / 429             |
+| POST   | `/api/items`                   | Thêm món 🔒                                       | 201 / 401                   |
+| PUT    | `/api/items/:id`               | Sửa món 🔒                                        | 200 / 401                   |
+| DELETE | `/api/items/:id`               | Ẩn món (xoá mềm) 🔒                               | 200 / 401                   |
+| POST   | `/api/upload`                  | Tải 1 ảnh JPG/PNG/WebP ≤ 2MB, trả `/uploads/…` 🔒 | 201 / 400 / 401 / 413       |
+| GET    | `/api/gallery`                 | Thư viện ảnh công khai (chỉ ảnh đang hiện)        | 200                         |
+| POST   | `/api/gallery`                 | Thêm ảnh thư viện 🔒                              | 201 / 400 / 401             |
+| PUT    | `/api/gallery/:id`             | Sửa ảnh, ẩn/hiện lại ảnh 🔒                       | 200 / 400 / 401 / 404       |
+| DELETE | `/api/gallery/:id`             | Ẩn ảnh (xoá mềm) 🔒                               | 200 / 401 / 404             |
+| POST   | `/api/appointments`            | Khách đặt lịch hẹn (chặn trùng giờ 409)           | 201 / 400 / 409 / 429       |
+| GET    | `/api/appointments`            | Danh sách lịch hẹn, lọc `?status=&date=` 🔒       | 200 / 400 / 401             |
+| PATCH  | `/api/appointments/:id/status` | Đổi trạng thái lịch hẹn 🔒                        | 200 / 400 / 401 / 404 / 409 |
 
 🔒 = cần header `Authorization: Bearer <token>` từ `POST /api/auth/login` (WBS 3.4).
 
 Bộ lọc `GET /api/items`: `?category=<id-hoặc-slug>&q=<từ khoá>&page=1&limit=20&includeInactive=true`.
 `GET /api/gallery?includeInactive=true` trả cả ảnh đã ẩn cho màn quản trị.
 `includeInactive=true` (xem cả mục đã ẩn) cũng yêu cầu token; không token → 401.
+`GET /api/appointments?status=pending&date=YYYY-MM-DD`: `date` là ngày theo giờ Việt Nam; trùng `date` + `time` với lịch `pending`/`confirmed` trả `409 CONFLICT`.
 
 Mọi lỗi trả về cùng một định dạng:
 
@@ -264,18 +282,19 @@ Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này đ
 
 ## Bảo mật
 
-| Lớp           | Đang bật                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                                                 |
-| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                                                    |
-| Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`)   |
-| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                               |
-| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                           |
-| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                            |
-| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                      |
-| Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây       |
-| Upload ảnh    | Chỉ admin; whitelist MIME + kiểm chữ ký nhị phân; ≤ 2MB; tên file server sinh (không path traversal) |
-| Thư viện ảnh  | Ghi cần admin; `imageUrl` chỉ nhận `/…` hoặc `http(s)://` (chặn `javascript:`, `data:`); xoá mềm     |
+| Lớp           | Đang bật                                                                                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                                                                                                                                                |
+| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                                                                                                                                                   |
+| Rate limit    | Đăng nhập 10 lượt/15 phút/IP · liên hệ 5 lượt/10 phút/IP · đặt lịch 5 lượt/10 phút/IP · toàn API 600/15 phút (bỏ qua `/health`)                                                                     |
+| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                                                                                                                                              |
+| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                                                                                                                                          |
+| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id                                                                                                                           |
+| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                                                                                                                                                     |
+| Mail          | `SMTP_PASS` chỉ ở `.env`, không log/không trả API; escape HTML nội dung khách; timeout 10 giây                                                                                                      |
+| Upload ảnh    | Chỉ admin; whitelist MIME + kiểm chữ ký nhị phân; ≤ 2MB; tên file server sinh (không path traversal)                                                                                                |
+| Thư viện ảnh  | Ghi cần admin; `imageUrl` chỉ nhận `/…` hoặc `http(s)://` (chặn `javascript:`, `data:`); xoá mềm                                                                                                    |
+| Đặt lịch hẹn  | Khách chỉ gửi được thông tin lịch; `status` luôn do server đặt (`pending`); xem/đổi trạng thái cần admin; honeypot + rate limit; ngày hẹn từ hôm nay đến +90 ngày, không nhận giờ đã qua trong ngày |
 
 Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
 
@@ -288,6 +307,7 @@ Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi t
 | `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                                | Kiểm tra lại chuỗi kết nối trong `Server/.env`                      |
 | `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                     | `POST /api/auth/login` rồi gửi `Authorization: Bearer`              |
 | `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit    | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)            |
+| `409 Khung giờ này đã có lịch hẹn`   | Đặt trùng ngày + giờ đang có lịch `pending`/`confirmed`     | Chọn giờ/ngày khác; huỷ lịch cũ nếu cần giải phóng khung giờ        |
 | Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                       | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
 | Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server          | Thêm domain vào `Server/.env` rồi khởi động lại server              |
 | Mail báo chủ quán không tới          | Thiếu `SMTP_HOST`/`MAIL_TO`, sai App password (`EAUTH 535`) | Tin vẫn đã lưu; xem log `[mail]`, sửa `SMTP_*` trong `Server/.env`  |

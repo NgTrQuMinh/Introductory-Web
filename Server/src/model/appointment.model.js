@@ -3,9 +3,9 @@ const baseToJSON = require('./toJSON');
 const { TIME_RE, isPhoneNumber } = require('../utils/validators');
 
 /**
- * Lịch hẹn — đặt lịch KHÔNG nằm trong phạm vi hợp đồng (P3).
- * Model được tạo theo đúng WBS 3.2 nhưng không có API/giao diện sử dụng;
- * nếu khách đồng ý làm P3 thì dùng lại, không phải viết lại schema.
+ * Lịch hẹn — tạo sẵn theo WBS 3.2, dùng thật từ WBS 5.5:
+ * khách đặt lịch tại `/dat-lich`, admin quản lý trạng thái tại `/admin/lich-hen`.
+ * API: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`.
  */
 const appointmentSchema = new mongoose.Schema(
   {

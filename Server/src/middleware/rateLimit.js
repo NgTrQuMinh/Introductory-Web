@@ -45,6 +45,15 @@ const contactLimiter = createLimiter({
   message: `Bạn đã gửi liên hệ quá nhiều lần. Vui lòng thử lại sau ${minutes(env.rateLimit.contactWindowMs)} phút.`,
 });
 
+/**
+ * Đặt lịch hẹn: 5 lượt / 10 phút mỗi IP (WBS 5.5), cùng mức form liên hệ.
+ */
+const appointmentLimiter = createLimiter({
+  windowMs: env.rateLimit.appointmentWindowMs,
+  limit: env.rateLimit.appointmentMax,
+  message: `Bạn đã gửi yêu cầu đặt lịch quá nhiều lần. Vui lòng thử lại sau ${minutes(env.rateLimit.appointmentWindowMs)} phút.`,
+});
+
 /** Chặn quét/abuse toàn API. Bỏ qua /health để giám sát không bị khoá. */
 const apiLimiter = createLimiter({
   windowMs: env.rateLimit.windowMs,
@@ -53,4 +62,4 @@ const apiLimiter = createLimiter({
   skip: (req) => req.path === '/health' || req.path.startsWith('/health/'),
 });
 
-module.exports = { createLimiter, loginLimiter, contactLimiter, apiLimiter };
+module.exports = { createLimiter, loginLimiter, contactLimiter, appointmentLimiter, apiLimiter };

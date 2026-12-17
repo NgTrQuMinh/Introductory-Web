@@ -46,6 +46,12 @@ export const api = {
   updateGallery: async (id, payload) => unwrap(await http.put(`/gallery/${id}`, payload)),
   deleteGallery: async (id) => unwrap(await http.delete(`/gallery/${id}`)),
 
+  /** Đặt lịch hẹn (WBS 5.5): khách gửi form công khai; admin xem + đổi trạng thái. */
+  createAppointment: async (payload) => unwrap(await http.post('/appointments', payload)),
+  listAppointments: async (params) => unwrap(await http.get('/appointments', { params })),
+  updateAppointmentStatus: async (id, status) =>
+    unwrap(await http.patch(`/appointments/${id}/status`, { status })),
+
   /** POST /api/auth/login */
   login: async (credentials) => unwrap(await http.post('/auth/login', credentials)),
 

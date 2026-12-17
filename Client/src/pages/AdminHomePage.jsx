@@ -108,6 +108,33 @@ export default function AdminHomePage() {
           </Link>
         </div>
       </section>
+
+      <section
+        aria-labelledby="quan-ly-lich-hen"
+        className="mt-4 rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="quan-ly-lich-hen" className="text-xl">
+          Lịch hẹn
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Theo dõi lịch khách gửi qua trang “Đặt lịch hẹn”, xác nhận, hoàn tất hoặc huỷ. Khung giờ
+          đang chờ/đã xác nhận sẽ tự chặn khách khác đặt trùng.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/admin/lich-hen"
+            className="inline-flex min-h-11 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            Quản lý lịch hẹn
+          </Link>
+          <Link
+            to="/dat-lich"
+            className="inline-flex min-h-11 items-center rounded-md border border-line px-4 text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-700"
+          >
+            Xem trang Đặt lịch
+          </Link>
+        </div>
+      </section>
     </section>
   );
 }
