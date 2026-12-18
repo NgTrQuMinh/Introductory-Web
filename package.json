@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "npm run test --workspace server",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"
@@ -43,6 +44,7 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "sharp": "^0.35.6"
   }
 }

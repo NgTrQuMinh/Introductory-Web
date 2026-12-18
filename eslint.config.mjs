@@ -31,6 +31,19 @@ export default [
     },
   },
 
+  // ---------- Root: script Node (ESM) ----------
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+
   // ---------- Server: test API (Jest + Supertest) ----------
   {
     files: ['Server/test-api/**/*.js'],

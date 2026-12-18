@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom';
 
+import { usePageMeta } from '../hooks/usePageMeta.js';
+
+const TITLE = 'Không tìm thấy trang — Cà phê Nhà Gỗ';
+const DESCRIPTION =
+  'Đường dẫn không tồn tại hoặc đã thay đổi. Quay về trang chủ Cà phê Nhà Gỗ để xem menu, giờ mở cửa và thông tin liên hệ.';
+
 export default function NotFoundPage() {
+  usePageMeta({ title: TITLE, description: DESCRIPTION, robots: 'noindex, follow' });
+
   return (
     <section className="mx-auto max-w-2xl px-4 py-24 text-center">
       <p className="font-heading text-6xl font-semibold text-brand-600">404</p>

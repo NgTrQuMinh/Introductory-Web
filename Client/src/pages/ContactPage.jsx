@@ -1,10 +1,14 @@
-import ContactForm from '../components/ContactForm.jsx';
+import { lazy, Suspense } from 'react';
+
 import LocationMap from '../components/LocationMap.jsx';
 import OpeningHoursTable from '../components/OpeningHoursTable.jsx';
 import OpeningStatus from '../components/OpeningStatus.jsx';
 import { ChatIcon, MailIcon, PhoneIcon } from '../components/icons.jsx';
 import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+
+// Tách biểu mẫu (react-hook-form + zod) khỏi gói chính để tiêu đề trang hiện ngay.
+const ContactForm = lazy(() => import('../components/ContactForm.jsx'));
 
 const TITLE = 'Liên hệ — Cà phê Nhà Gỗ';
 const DESCRIPTION =
@@ -81,7 +85,19 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <ContactForm />
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="min-h-[36rem] rounded-lg border border-line bg-surface p-5"
+                >
+                  <span className="sr-only">Đang tải biểu mẫu liên hệ…</span>
+                </div>
+              }
+            >
+              <ContactForm />
+            </Suspense>
           </div>
         </div>
       </section>

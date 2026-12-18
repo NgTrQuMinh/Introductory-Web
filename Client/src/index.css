@@ -35,10 +35,13 @@
   --color-muted: #6f675c;
   --color-line: #e6e2db;
 
-  /* Ngữ nghĩa */
-  --color-success: #2f7d4f;
+  /**
+   * Ngữ nghĩa — nền trạng thái + chữ đạt WCAG AA (≥ 4,5:1) cho cỡ chữ nhỏ.
+   * [cập nhật WBS 6.4] success #286d43 (5,27:1 trên success-bg), warning #8a5a12 (5,49:1).
+   */
+  --color-success: #286d43;
   --color-success-bg: #e7eee1;
-  --color-warning: #b7791f;
+  --color-warning: #8a5a12;
   --color-warning-bg: #fdf6e7;
   --color-danger: #b3261e;
   --color-danger-bg: #fdecea;
