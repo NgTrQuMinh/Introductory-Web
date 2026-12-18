@@ -183,7 +183,7 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
-npm test             # test server: node:test (200 test) + Jest API (18 test), không cần Atlas
+npm test             # test server: node:test (200 test) + Jest API (27 test), không cần Atlas
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
@@ -192,8 +192,9 @@ npm run build        # build client ra Client/dist
 Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên các file đã stage.
 
 - `npm run test:unit --workspace server` — test đơn vị `node:test` trong `Server/test/`, không cần CSDL.
-- `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md`.
+- `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ, bảo mật cơ bản + đặt lịch); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md` và `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
 - Kiểm thử giao diện WBS 6.2 — máy tính thật (Chrome/Edge) + mô phỏng mobile CDP, danh sách lỗi hiển thị và checklist kiểm tra điện thoại thật: `docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md`. Lưu ý: chưa test trên điện thoại thật trong môi trường hiện tại (ghi rõ `[giả định]` trong tài liệu).
+- Kiểm tra bảo mật cơ bản WBS 6.3 — gọi API quản trị khi chưa đăng nhập (17/17 endpoint trả 401) và spam 2 form liên hệ/đặt lịch (429 ở lượt 6, honeypot không ghi CSDL), kèm bằng chứng HTTP thật trên API dev + Atlas dev, khoá đăng nhập và redirect `/admin/*`: `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
 
 ## Cấu trúc
 
