@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import { api } from '../services/api.js';
 import { formatDate } from '../utils/format.js';
 import {
@@ -52,6 +52,7 @@ function RequiredMark() {
  * đã có lịch đang chờ/đã xác nhận — khi đó báo ngay dưới ô giờ và focus lại ô giờ.
  */
 export default function AppointmentForm() {
+  const site = useSite();
   const [bounds] = useState(() => {
     const today = todayInSiteTz();
     return { min: today, max: addDays(today, MAX_DAYS_AHEAD) };
@@ -193,8 +194,8 @@ export default function AppointmentForm() {
                 Quán nhận lịch ngày <strong className="text-ink">{formatDate(sent.date)}</strong>{' '}
                 lúc <strong className="text-ink">{sent.time}</strong> và sẽ gọi xác nhận. Nếu cần
                 gấp, gọi{' '}
-                <a href={SITE.phone.href} className="font-semibold text-brand-700">
-                  {SITE.phone.display}
+                <a href={site.phone.href} className="font-semibold text-brand-700">
+                  {site.phone.display}
                 </a>
                 .
               </p>
@@ -368,11 +369,11 @@ export default function AppointmentForm() {
               <p className="mt-1">{serverError.message}</p>
               {serverError.fallback && (
                 <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
-                  <a href={SITE.phone.href} className="text-danger underline">
-                    Gọi {SITE.phone.display}
+                  <a href={site.phone.href} className="text-danger underline">
+                    Gọi {site.phone.display}
                   </a>
                   <a
-                    href={SITE.zalo}
+                    href={site.zalo}
                     target="_blank"
                     rel="noreferrer"
                     className="text-danger underline"

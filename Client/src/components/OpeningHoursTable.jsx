@@ -1,3 +1,4 @@
+import { useSite } from '../site/site-context.js';
 import { formatDayHours, getWeekHours } from '../utils/openingHours.js';
 
 /**
@@ -5,8 +6,9 @@ import { formatDayHours, getWeekHours } from '../utils/openingHours.js';
  * Thứ tự Thứ 2 → Chủ nhật; ngày nghỉ hiện "Nghỉ".
  */
 export default function OpeningHoursTable() {
+  const site = useSite();
   const today = new Date().getDay();
-  const week = getWeekHours();
+  const week = getWeekHours(site.openingHours);
 
   return (
     <table className="w-full border-collapse text-sm">

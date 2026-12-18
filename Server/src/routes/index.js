@@ -8,6 +8,9 @@ const contactRoutes = require('./contact.routes');
 const uploadRoutes = require('./upload.routes');
 const galleryRoutes = require('./gallery.routes');
 const appointmentRoutes = require('./appointment.routes');
+const messageRoutes = require('./message.routes');
+const dashboardRoutes = require('./dashboard.routes');
+const settingsRoutes = require('./settings.routes');
 const pkg = require('../../package.json');
 
 router.get('/', (req, res) => {
@@ -42,6 +45,13 @@ router.get('/', (req, res) => {
         'POST /api/appointments',
         'GET /api/appointments (cần đăng nhập)',
         'PATCH /api/appointments/:id/status (cần đăng nhập)',
+        'GET /api/messages (cần đăng nhập)',
+        'GET /api/messages/:id (cần đăng nhập)',
+        'PATCH /api/messages/:id/read (cần đăng nhập)',
+        'DELETE /api/messages/:id (cần đăng nhập)',
+        'GET /api/dashboard (cần đăng nhập)',
+        'GET /api/settings',
+        'PUT /api/settings (cần đăng nhập)',
       ],
     },
   });
@@ -55,5 +65,8 @@ router.use('/contact', contactRoutes);
 router.use('/upload', uploadRoutes);
 router.use('/gallery', galleryRoutes);
 router.use('/appointments', appointmentRoutes);
+router.use('/messages', messageRoutes);
+router.use('/dashboard', dashboardRoutes);
+router.use('/settings', settingsRoutes);
 
 module.exports = router;

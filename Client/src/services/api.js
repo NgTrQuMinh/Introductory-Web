@@ -52,6 +52,19 @@ export const api = {
   updateAppointmentStatus: async (id, status) =>
     unwrap(await http.patch(`/appointments/${id}/status`, { status })),
 
+  /** Quản lý tin nhắn liên hệ (F06.4, WBS 4.8) — cần token admin. */
+  listMessages: async (params) => unwrap(await http.get('/messages', { params })),
+  getMessage: async (id) => unwrap(await http.get(`/messages/${id}`)),
+  markMessageRead: async (id) => unwrap(await http.patch(`/messages/${id}/read`)),
+  deleteMessage: async (id) => unwrap(await http.delete(`/messages/${id}`)),
+
+  /** Tổng quan quản trị (F06.2, WBS 4.8) — cần token admin. */
+  getDashboard: async () => unwrap(await http.get('/dashboard')),
+
+  /** Cài đặt cơ sở (F06.5, WBS 4.8): GET công khai, PUT cần token admin. */
+  getSettings: async () => unwrap(await http.get('/settings')),
+  updateSettings: async (payload) => unwrap(await http.put('/settings', payload)),
+
   /** POST /api/auth/login */
   login: async (credentials) => unwrap(await http.post('/auth/login', credentials)),
 

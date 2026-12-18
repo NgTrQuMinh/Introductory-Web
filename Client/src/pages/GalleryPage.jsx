@@ -1,6 +1,6 @@
 import GalleryGrid from '../components/GalleryGrid.jsx';
-import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useSite } from '../site/site-context.js';
 
 const TITLE = 'Thư viện ảnh — Cà phê Nhà Gỗ';
 const DESCRIPTION =
@@ -12,6 +12,7 @@ const DESCRIPTION =
  */
 export default function GalleryPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION });
+  const site = useSite();
 
   return (
     <>
@@ -22,7 +23,7 @@ export default function GalleryPage() {
           </p>
           <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Thư viện ảnh Nhà Gỗ</h1>
           <p className="mt-4 max-w-2xl text-muted">
-            {SITE.tagline} Những góc quán, ly nước và mẻ bánh mới nhất — bấm vào ảnh để xem lớn.
+            {site.tagline} Những góc quán, ly nước và mẻ bánh mới nhất — bấm vào ảnh để xem lớn.
           </p>
         </div>
       </section>

@@ -12,8 +12,8 @@ import {
   MapPinIcon,
   PhoneIcon,
 } from '../components/icons.jsx';
-import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useSite } from '../site/site-context.js';
 import { getTodayHours } from '../utils/openingHours.js';
 
 const TITLE = 'Cà phê Nhà Gỗ — Cà phê rang tại quán, bánh mỗi sáng';
@@ -32,7 +32,8 @@ function AmenityItem({ icon, label }) {
 export default function HomePage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION });
 
-  const today = getTodayHours();
+  const site = useSite();
+  const today = getTodayHours(site.openingHours);
 
   return (
     <>
@@ -61,21 +62,21 @@ export default function HomePage() {
               <br />ở đây.
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-white/85">
-              {SITE.shortIntro} Ghé quán cho một buổi sáng không vội, hoặc xem menu trước khi tới.
+              {site.shortIntro} Ghé quán cho một buổi sáng không vội, hoặc xem menu trước khi tới.
             </p>
 
             <OpeningStatus tone="light" className="mt-5" />
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={SITE.phone.href}
+                href={site.phone.href}
                 className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 font-semibold text-brand-800 transition-colors hover:bg-brand-50"
               >
                 <PhoneIcon className="h-5 w-5" />
-                Gọi {SITE.phone.display}
+                Gọi {site.phone.display}
               </a>
               <a
-                href={SITE.zalo}
+                href={site.zalo}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center gap-2 rounded-md bg-brand-600 px-5 font-semibold text-white transition-colors hover:bg-brand-700"
@@ -84,7 +85,7 @@ export default function HomePage() {
                 Nhắn Zalo
               </a>
               <a
-                href={SITE.address.mapUrl}
+                href={site.address.mapUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center gap-2 rounded-md border border-white/40 px-5 font-semibold text-white transition-colors hover:bg-white/10"
@@ -111,7 +112,7 @@ export default function HomePage() {
           </div>
 
           <a
-            href={SITE.address.mapUrl}
+            href={site.address.mapUrl}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-11 items-start gap-3 text-sm hover:text-brand-700"
@@ -121,12 +122,12 @@ export default function HomePage() {
               <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                 Địa chỉ
               </span>
-              <span className="mt-0.5 block font-medium">{SITE.address.text}</span>
+              <span className="mt-0.5 block font-medium">{site.address.text}</span>
             </span>
           </a>
 
           <ul className="grid gap-2 sm:col-span-2 sm:grid-cols-3 lg:col-span-2">
-            {SITE.amenities.slice(0, 3).map((amenity) => (
+            {site.amenities.slice(0, 3).map((amenity) => (
               <AmenityItem key={amenity.label} {...amenity} />
             ))}
           </ul>
@@ -145,10 +146,10 @@ export default function HomePage() {
             <h2 id="ve-nha-go" className="mt-2 text-3xl">
               Một chỗ ngồi yên giữa phố
             </h2>
-            <p className="mt-4 text-muted">{SITE.about.story[0]}</p>
+            <p className="mt-4 text-muted">{site.about.story[0] || site.about.intro}</p>
 
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {SITE.amenities.slice(0, 6).map((amenity) => (
+              {site.amenities.slice(0, 6).map((amenity) => (
                 <AmenityItem key={amenity.label} {...amenity} />
               ))}
             </ul>
@@ -212,19 +213,19 @@ export default function HomePage() {
           <div>
             <h2 className="text-2xl text-white">Hẹn gặp bạn ở Nhà Gỗ</h2>
             <p className="mt-1.5 text-sm text-brand-100">
-              {SITE.address.text} · {SITE.shortIntro}
+              {site.address.text} · {site.shortIntro}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href={SITE.phone.href}
+              href={site.phone.href}
               className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 font-semibold text-brand-800 hover:bg-brand-50"
             >
               <PhoneIcon className="h-5 w-5" />
               Gọi quán
             </a>
             <a
-              href={SITE.zalo}
+              href={site.zalo}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-white/40 px-5 font-semibold text-white hover:bg-white/10"

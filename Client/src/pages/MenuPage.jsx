@@ -1,6 +1,6 @@
 import MenuBrowser from '../components/MenuBrowser.jsx';
-import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useSite } from '../site/site-context.js';
 
 const TITLE = 'Menu — Cà phê Nhà Gỗ';
 const DESCRIPTION =
@@ -12,6 +12,7 @@ const DESCRIPTION =
  */
 export default function MenuPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION });
+  const site = useSite();
 
   return (
     <>
@@ -22,9 +23,9 @@ export default function MenuPage() {
           </p>
           <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Menu của Nhà Gỗ</h1>
           <p className="mt-4 max-w-2xl text-muted">
-            {SITE.tagline} Giá cập nhật từ quán; món có thể tạm hết trong ngày, bạn{' '}
-            <a href={SITE.phone.href} className="font-semibold">
-              gọi {SITE.phone.display}
+            {site.tagline} Giá cập nhật từ quán; món có thể tạm hết trong ngày, bạn{' '}
+            <a href={site.phone.href} className="font-semibold">
+              gọi {site.phone.display}
             </a>{' '}
             để kiểm tra trước.
           </p>

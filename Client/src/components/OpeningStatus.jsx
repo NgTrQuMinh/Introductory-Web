@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useSite } from '../site/site-context.js';
 import { getOpeningState } from '../utils/openingHours.js';
 
 /**
@@ -7,12 +8,16 @@ import { getOpeningState } from '../utils/openingHours.js';
  * Tự cập nhật mỗi phút để không phải tải lại trang.
  */
 export default function OpeningStatus({ tone = 'default', className = '' }) {
-  const [state, setState] = useState(() => getOpeningState());
+  const site = useSite();
+  const { openingHours } = site;
+  const [state, setState] = useState(() => getOpeningState(openingHours));
 
   useEffect(() => {
-    const timer = window.setInterval(() => setState(getOpeningState()), 60_000);
+    const update = () => setState(getOpeningState(openingHours));
+    update();
+    const timer = window.setInterval(update, 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [openingHours]);
 
   const light = tone === 'light';
   const color = state.isOpen

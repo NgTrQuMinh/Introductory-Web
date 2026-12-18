@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context.js';
+import { useSite } from '../site/site-context.js';
 import BrandLogo from './BrandLogo.jsx';
 import { ArrowUpRightIcon, LogoutIcon } from './icons.jsx';
 
@@ -11,6 +12,8 @@ const NAV_ITEMS = [
   { to: '/admin/nhom-mon', label: 'Nhóm món' },
   { to: '/admin/thu-vien', label: 'Thư viện' },
   { to: '/admin/lich-hen', label: 'Lịch hẹn' },
+  { to: '/admin/tin-nhan', label: 'Tin nhắn' },
+  { to: '/admin/cai-dat', label: 'Cài đặt' },
 ];
 
 function navClass({ isActive }) {
@@ -28,6 +31,7 @@ function navClass({ isActive }) {
  */
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const site = useSite();
   const navigate = useNavigate();
   const location = useLocation();
   const navRef = useRef(null);
@@ -86,7 +90,7 @@ export default function AdminLayout() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 lg:h-16">
           <Link
             to="/admin"
-            aria-label="Cà phê Nhà Gỗ — tổng quan quản trị"
+            aria-label={`${site.name} — tổng quan quản trị`}
             className="flex min-h-11 items-center gap-2 rounded-md"
           >
             <BrandLogo tone="light" />
@@ -139,7 +143,7 @@ export default function AdminLayout() {
 
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted">
-          <span>Khu quản trị Cà phê Nhà Gỗ</span>
+          <span>Khu quản trị {site.name}</span>
           <span>Chỉ dành cho chủ quán · Phiên đăng nhập 7 ngày</span>
         </div>
       </footer>
