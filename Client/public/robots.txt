@@ -1,0 +1,6 @@
+# Cho phép máy tìm kiếm lập chỉ mục website công khai.
+# Khu quản trị và trang đăng nhập không cần xuất hiện trên kết quả tìm kiếm
+# (các trang /admin/* cũng tự gắn meta robots noindex, nofollow sau khi tải).
+User-agent: *
+Allow: /
+Disallow: /admin

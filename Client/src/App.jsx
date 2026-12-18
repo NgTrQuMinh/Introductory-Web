@@ -4,15 +4,15 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider.jsx';
 import AppShell from './components/AppShell.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import AppointmentPage from './pages/AppointmentPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
-// Trang Liên hệ và Đặt lịch mang theo react-hook-form + zod, chỉ tải khi khách thật sự mở form.
-const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
-const AppointmentPage = lazy(() => import('./pages/AppointmentPage.jsx'));
-
+// Biểu mẫu Liên hệ/Đặt lịch (react-hook-form + zod) được tách lazy bên trong trang
+// để phần tiêu đề trang vẫn hiển thị ngay, không chờ tải thư viện biểu mẫu.
 // Khu quản trị tách khỏi gói tải ban đầu của khách xem web công khai.
 const ProtectedRoute = lazy(() => import('./auth/ProtectedRoute.jsx'));
 const AdminLayout = lazy(() => import('./components/AdminLayout.jsx'));

@@ -51,6 +51,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 6.1 Test API bằng Jest + Supertest              ✅ xong (18 test API, tổng 218 test)
 6.2 Test giao diện thiết bị + danh sách lỗi     ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng mobile, 182 lượt quét sạch; chờ test điện thoại thật — xem docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md)
 6.3 Kiểm tra bảo mật cơ bản (API + spam form)  ✅ xong (17/17 endpoint admin không token trả 401, token rác/hết hạn 401; 5 lượt form liên hệ/đặt lịch 201 rồi lượt 6 trả 429; honeypot không ghi CSDL; khoá đăng nhập sau 5 lần sai; `/admin/*` chuyển về `/admin/login`; +9 test API, tổng 227 test — xem docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md)
+6.4 Lighthouse mobile + tối ưu ảnh + SEO cơ bản  ✅ xong phần đo được (Lighthouse mobile 3 lượt × 6 trang đạt ngưỡng sau sửa; robots.txt/canonical/OG theo VITE_SITE_URL; cảnh báo contrast; script sharp nén ảnh — xem docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md)
 ```
 
 ## Quy ước

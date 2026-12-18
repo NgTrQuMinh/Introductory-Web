@@ -31,6 +31,8 @@ cp Client/.env.example Client/.env
 
 Mặc định `Client/.env` để `VITE_API_URL=/api` — Vite proxy sang API cổng 5000 nên dev không vướng CORS. Khi build production, đặt URL API thật (ví dụ `https://api.nhago.vn/api`).
 
+`VITE_SITE_URL` (mặc định để trống) là URL công khai của website, dùng cho canonical, `og:url` và sinh `sitemap.xml` lúc build. Chỉ điền khi đã chốt tên miền chính thức (ví dụ `VITE_SITE_URL=https://caphenhago.vn` trong `.env.example` chỉ là ví dụ); để trống thì web không gắn canonical/sitemap giả. Khi có `VITE_SITE_URL`, `npm run build` tự sinh `sitemap.xml` và chèn dòng `Sitemap:` vào `robots.txt`.
+
 Mở `Server/.env` và điền `MONGODB_URI` (chuỗi kết nối Atlas). Để trống thì server vẫn chạy nhưng `/api/health` báo `db: "disconnected"`.
 
 Điền thêm `JWT_SECRET` (bắt buộc ở production) — tạo khoá ngẫu nhiên:
@@ -43,7 +45,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 Để gửi mail báo chủ quán khi có tin nhắn mới, điền thêm `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO` trong `Server/.env`. Thiếu `SMTP_HOST`/`MAIL_TO` thì mail bị bỏ qua nhưng tin vẫn được lưu bình thường — xem `docs/Backend/5.2_Mail_Bao_Chu_Quan.md`.
 
-Ảnh upload (WBS 5.3) lưu ở `Server/public/uploads` và phục vụ tại `/uploads`. Đổi thư mục bằng `UPLOAD_DIR`, đổi giới hạn 2MB bằng `UPLOAD_MAX_BYTES`; thư mục này nằm trong `.gitignore` nên không commit ảnh thật — xem `docs/Backend/5.3_Upload_Anh_Multer.md`.
+- Ảnh upload (WBS 5.3) lưu ở `Server/public/uploads` và phục vụ tại `/uploads`. Đổi thư mục bằng `UPLOAD_DIR`, đổi giới hạn 2MB bằng `UPLOAD_MAX_BYTES`; thư mục này nằm trong `.gitignore` nên không commit ảnh thật — xem `docs/Backend/5.3_Upload_Anh_Multer.md`.
+- Ảnh thật trước khi đưa lên web (WBS 6.4): nén tay bằng `npm run optimize:images -- <tệp-hoặc-thư-mục> [--out <thư-mục>]` (WebP, rộng ≤ 1600px, ≤ 300KB/ảnh, không ghi đè ảnh gốc); script không tích hợp vào API upload. Chi tiết: `docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md`.
 
 ## Chạy
 
@@ -195,6 +198,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 - `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ, bảo mật cơ bản + đặt lịch); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md` và `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
 - Kiểm thử giao diện WBS 6.2 — máy tính thật (Chrome/Edge) + mô phỏng mobile CDP, danh sách lỗi hiển thị và checklist kiểm tra điện thoại thật: `docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md`. Lưu ý: chưa test trên điện thoại thật trong môi trường hiện tại (ghi rõ `[giả định]` trong tài liệu).
 - Kiểm tra bảo mật cơ bản WBS 6.3 — gọi API quản trị khi chưa đăng nhập (17/17 endpoint trả 401) và spam 2 form liên hệ/đặt lịch (429 ở lượt 6, honeypot không ghi CSDL), kèm bằng chứng HTTP thật trên API dev + Atlas dev, khoá đăng nhập và redirect `/admin/*`: `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
+- Kiểm thử hiệu năng + SEO cơ bản WBS 6.4 — Lighthouse mobile 3 lượt × 6 trang trước/sau sửa (Performance 0,78→1,00 ở `/thu-vien`; LCP 3,2s→0,76–1,6s ở `/dat-lich`/`/lien-he`; Accessibility 0,96→1,00), `robots.txt` + canonical/OG/Twitter + sitemap theo `VITE_SITE_URL`, kiểm kê ảnh SVG và script `sharp` nén ảnh dùng tay: `docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md`.
 
 ## Cấu trúc
 
@@ -211,8 +215,8 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       │                   # AppointmentStatusBadge, GalleryGrid, FeaturedItems,
 │       │                   # MenuBrowser, MenuItemCard, ContactForm, OpeningHoursTable,
 │       │                   # OpeningStatus, LocationMap, AmenityIcon, BrandLogo, icons
-│       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
-│       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang),
+│       ├── config/         # env.js, seo.js (canonical/sitemap), site.js (thông tin quán), navigation.js (menu)
+│       ├── hooks/          # usePageMeta.js (title, meta description, canonical, OG/Twitter, robots theo trang),
 │       │                   # useAdminCatalogue.js (nạp nhóm + món cho trang quản trị)
 │       ├── pages/          # Home, About, Menu, Gallery, Appointment, Contact, AdminLogin,
 │       │                   # AdminHome, AdminItems, AdminCategories, AdminGallery,
@@ -245,6 +249,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── validation/     # schema zod cho auth/item/category/contact/gallery/appointment
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
+├── scripts/                # optimize-images.mjs (nén ảnh WebP dùng tay bằng sharp, WBS 6.4)
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
 ├── eslint.config.mjs
 ├── .prettierrc.json

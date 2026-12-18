@@ -35,9 +35,10 @@
   --neutral-800: #2B2621;  /* 14.14:1 */
 
   /* ---------- Ngữ nghĩa ---------- */
-  --success: #2F7D4F;
+  /* [cập nhật WBS 6.4] chọn lại để chữ trạng thái đạt WCAG AA (≥ 4,5:1) trên nền tương ứng */
+  --success: #286D43;   /* 5,27:1 trên #E7EEE1 */
   --success-bg: #E7EEE1;
-  --warning: #B7791F;
+  --warning: #8A5A12;   /* 5,49:1 trên #FDF6E7 */
   --warning-bg: #FDF6E7;
   --danger:  #B3261E;
   --danger-bg: #FDECEA;

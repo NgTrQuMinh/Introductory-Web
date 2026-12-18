@@ -1,9 +1,13 @@
-import AppointmentForm from '../components/AppointmentForm.jsx';
+import { lazy, Suspense } from 'react';
+
 import OpeningHoursTable from '../components/OpeningHoursTable.jsx';
 import OpeningStatus from '../components/OpeningStatus.jsx';
 import { ChatIcon, PhoneIcon } from '../components/icons.jsx';
 import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+
+// Tách biểu mẫu (react-hook-form + zod) khỏi gói chính để tiêu đề trang hiện ngay.
+const AppointmentForm = lazy(() => import('../components/AppointmentForm.jsx'));
 
 const TITLE = 'Đặt lịch hẹn — Cà phê Nhà Gỗ';
 const DESCRIPTION =
@@ -71,7 +75,19 @@ export default function AppointmentPage() {
       >
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <AppointmentForm />
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="min-h-[36rem] rounded-lg border border-line bg-surface p-5"
+                >
+                  <span className="sr-only">Đang tải biểu mẫu đặt lịch…</span>
+                </div>
+              }
+            >
+              <AppointmentForm />
+            </Suspense>
           </div>
 
           <div className="space-y-6 lg:col-span-5">

@@ -20,7 +20,7 @@ export default function AppShell() {
 
       <SiteHeader />
 
-      <main id="noi-dung" className="flex-1">
+      <main id="noi-dung" className="min-h-[calc(100svh_-_3.5rem)] flex-1">
         <Outlet />
       </main>
 
