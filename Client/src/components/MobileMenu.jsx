@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 
 import { NAV_ITEMS } from '../config/navigation.js';
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import { getTodayHours } from '../utils/openingHours.js';
 import BrandLogo from './BrandLogo.jsx';
 import {
@@ -24,9 +24,10 @@ const FOCUSABLE =
  * - Khoá cuộn nền, đưa focus vào nút đóng, Tab quay vòng, Escape/backdrop/nav đều đóng.
  */
 export default function MobileMenu({ open, onClose }) {
+  const site = useSite();
   const panelRef = useRef(null);
   const closeRef = useRef(null);
-  const today = getTodayHours();
+  const today = getTodayHours(site.openingHours);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -129,14 +130,14 @@ export default function MobileMenu({ open, onClose }) {
 
         <div className="mt-auto space-y-2 border-t border-line p-4">
           <a
-            href={SITE.phone.href}
+            href={site.phone.href}
             className="flex min-h-12 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
           >
             <PhoneIcon className="h-5 w-5" />
-            Gọi {SITE.phone.display}
+            Gọi {site.phone.display}
           </a>
           <a
-            href={SITE.zalo}
+            href={site.zalo}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-line px-4 text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-700"
@@ -145,7 +146,7 @@ export default function MobileMenu({ open, onClose }) {
             Nhắn Zalo
           </a>
           <a
-            href={SITE.address.mapUrl}
+            href={site.address.mapUrl}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-12 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
@@ -158,7 +159,7 @@ export default function MobileMenu({ open, onClose }) {
           <p className="pt-2 text-xs leading-relaxed text-muted">
             Hôm nay: {today.text}
             <br />
-            {SITE.address.text}
+            {site.address.text}
           </p>
         </div>
       </div>

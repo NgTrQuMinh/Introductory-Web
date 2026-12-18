@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 import AmenityIcon from '../components/AmenityIcon.jsx';
 import { ArrowUpRightIcon, ChatIcon, MapPinIcon, PhoneIcon } from '../components/icons.jsx';
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 
 const TITLE = 'Giới thiệu quán — Cà phê Nhà Gỗ';
@@ -20,6 +20,7 @@ function AmenityItem({ icon, label }) {
 
 export default function AboutPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION });
+  const site = useSite();
 
   return (
     <>
@@ -31,7 +32,7 @@ export default function AboutPage() {
           <h1 className="mt-3 max-w-3xl text-4xl leading-tight lg:text-5xl">
             Một quán nhỏ, làm chậm và đều.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{SITE.about.intro}</p>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{site.about.intro}</p>
         </div>
       </header>
 
@@ -53,7 +54,7 @@ export default function AboutPage() {
             <h2 id="cau-chuyen" className="mt-2 text-3xl">
               Từ một căn nhà cấp bốn cũ
             </h2>
-            {SITE.about.story.map((paragraph) => (
+            {site.about.story.map((paragraph) => (
               <p key={paragraph.slice(0, 32)} className="mt-4 leading-relaxed text-muted">
                 {paragraph}
               </p>
@@ -69,7 +70,7 @@ export default function AboutPage() {
             Ba điều quán giữ
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {SITE.about.values.map((value, index) => (
+            {site.about.values.map((value, index) => (
               <article key={value.title} className="rounded-lg border border-line bg-canvas p-6">
                 <span className="font-heading text-3xl text-brand-300">{index + 1}</span>
                 <h3 className="mt-2 text-xl">{value.title}</h3>
@@ -89,7 +90,7 @@ export default function AboutPage() {
           <h2 id="khong-gian" className="mt-2 text-3xl">
             Hai khu, một nhịp chậm
           </h2>
-          <p className="mt-3 leading-relaxed text-muted">{SITE.about.space}</p>
+          <p className="mt-3 leading-relaxed text-muted">{site.about.space}</p>
         </div>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -140,7 +141,7 @@ export default function AboutPage() {
           </div>
 
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SITE.amenities.map((amenity) => (
+            {site.amenities.map((amenity) => (
               <AmenityItem key={amenity.label} {...amenity} />
             ))}
           </ul>
@@ -163,14 +164,14 @@ export default function AboutPage() {
               <ArrowUpRightIcon className="h-4 w-4" />
             </Link>
             <a
-              href={SITE.phone.href}
+              href={site.phone.href}
               className="inline-flex min-h-12 items-center gap-2 rounded-md bg-brand-600 px-5 font-semibold text-white hover:bg-brand-800"
             >
               <PhoneIcon className="h-5 w-5" />
-              Gọi {SITE.phone.display}
+              Gọi {site.phone.display}
             </a>
             <a
-              href={SITE.address.mapUrl}
+              href={site.address.mapUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-white/40 px-5 font-semibold text-white hover:bg-white/10"
@@ -179,7 +180,7 @@ export default function AboutPage() {
               Chỉ đường
             </a>
             <a
-              href={SITE.zalo}
+              href={site.zalo}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-white/40 px-5 font-semibold text-white hover:bg-white/10"

@@ -4,8 +4,8 @@ import LocationMap from '../components/LocationMap.jsx';
 import OpeningHoursTable from '../components/OpeningHoursTable.jsx';
 import OpeningStatus from '../components/OpeningStatus.jsx';
 import { ChatIcon, MailIcon, PhoneIcon } from '../components/icons.jsx';
-import { SITE } from '../config/site.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useSite } from '../site/site-context.js';
 
 // Tách biểu mẫu (react-hook-form + zod) khỏi gói chính để tiêu đề trang hiện ngay.
 const ContactForm = lazy(() => import('../components/ContactForm.jsx'));
@@ -20,6 +20,7 @@ const DESCRIPTION =
  */
 export default function ContactPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION });
+  const site = useSite();
 
   return (
     <>
@@ -35,14 +36,14 @@ export default function ContactPage() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href={SITE.phone.href}
+              href={site.phone.href}
               className="inline-flex min-h-12 items-center gap-2 rounded-md bg-brand-600 px-5 font-semibold text-white transition-colors hover:bg-brand-700"
             >
               <PhoneIcon className="h-5 w-5" />
-              Gọi {SITE.phone.display}
+              Gọi {site.phone.display}
             </a>
             <a
-              href={SITE.zalo}
+              href={site.zalo}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-line px-5 font-semibold text-ink transition-colors hover:border-brand-300 hover:text-brand-700"
@@ -51,7 +52,7 @@ export default function ContactPage() {
               Nhắn Zalo
             </a>
             <a
-              href={`mailto:${SITE.email}`}
+              href={`mailto:${site.email}`}
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-line px-5 font-semibold text-ink transition-colors hover:border-brand-300 hover:text-brand-700"
             >
               <MailIcon className="h-5 w-5" />

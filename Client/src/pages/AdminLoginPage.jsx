@@ -6,7 +6,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context.js';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { EyeIcon, EyeOffIcon } from '../components/icons.jsx';
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { loginSchema } from '../validation/login.js';
 
@@ -45,6 +45,7 @@ export default function AdminLoginPage() {
   usePageMeta({ title: TITLE, description: DESCRIPTION, robots: 'noindex, nofollow' });
 
   const { status, login } = useAuth();
+  const site = useSite();
   const location = useLocation();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -239,8 +240,8 @@ export default function AdminLoginPage() {
 
         <p className="mt-5 text-center text-sm text-muted">
           Quên mật khẩu? Liên hệ{' '}
-          <a href={SITE.phone.href} className="font-semibold">
-            {SITE.phone.display}
+          <a href={site.phone.href} className="font-semibold">
+            {site.phone.display}
           </a>{' '}
           để được cấp lại.
         </p>

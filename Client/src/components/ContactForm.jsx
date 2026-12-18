@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import { api } from '../services/api.js';
 import { contactSchema } from '../validation/contact.js';
 import { CheckIcon } from './icons.jsx';
@@ -39,6 +39,7 @@ function RequiredMark() {
  * báo tử tế nếu web mới deploy trước khi API kịp cập nhật.
  */
 export default function ContactForm() {
+  const site = useSite();
   const {
     register,
     control,
@@ -160,8 +161,8 @@ export default function ContactForm() {
               <h3 className="text-lg text-ink">Đã gửi tin nhắn!</h3>
               <p className="mt-1 text-sm text-muted">
                 Quán sẽ phản hồi trong 24 giờ. Nếu cần gấp, gọi{' '}
-                <a href={SITE.phone.href} className="font-semibold text-brand-700">
-                  {SITE.phone.display}
+                <a href={site.phone.href} className="font-semibold text-brand-700">
+                  {site.phone.display}
                 </a>
                 .
               </p>
@@ -280,11 +281,11 @@ export default function ContactForm() {
               <p className="mt-1">{serverError.message}</p>
               {serverError.fallback && (
                 <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
-                  <a href={SITE.phone.href} className="text-danger underline">
-                    Gọi {SITE.phone.display}
+                  <a href={site.phone.href} className="text-danger underline">
+                    Gọi {site.phone.display}
                   </a>
                   <a
-                    href={SITE.zalo}
+                    href={site.zalo}
                     target="_blank"
                     rel="noreferrer"
                     className="text-danger underline"

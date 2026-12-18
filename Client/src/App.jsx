@@ -10,6 +10,7 @@ import GalleryPage from './pages/GalleryPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import { SiteProvider } from './site/SiteProvider.jsx';
 
 // Biểu mẫu Liên hệ/Đặt lịch (react-hook-form + zod) được tách lazy bên trong trang
 // để phần tiêu đề trang vẫn hiển thị ngay, không chờ tải thư viện biểu mẫu.
@@ -23,6 +24,8 @@ const AdminItemsPage = lazy(() => import('./pages/AdminItemsPage.jsx'));
 const AdminCategoriesPage = lazy(() => import('./pages/AdminCategoriesPage.jsx'));
 const AdminGalleryPage = lazy(() => import('./pages/AdminGalleryPage.jsx'));
 const AdminAppointmentsPage = lazy(() => import('./pages/AdminAppointmentsPage.jsx'));
+const AdminMessagesPage = lazy(() => import('./pages/AdminMessagesPage.jsx'));
+const AdminSettingsPage = lazy(() => import('./pages/AdminSettingsPage.jsx'));
 
 function RouteFallback() {
   return (
@@ -54,40 +57,46 @@ function RouteFallback() {
  *   /admin/nhom-mon quản lý nhóm món (WBS 4.7)
  *   /admin/thu-vien quản lý thư viện ảnh (WBS 5.4)
  *   /admin/lich-hen quản lý lịch hẹn (WBS 5.5)
+ *   /admin/tin-nhan quản lý tin nhắn liên hệ (F06.4, WBS 4.8)
+ *   /admin/cai-dat  cài đặt thông tin cơ sở (F06.5, WBS 4.8)
  *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
  * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6; CRUD 4.7.
  */
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route index element={<HomePage />} />
-              <Route path="gioi-thieu" element={<AboutPage />} />
-              <Route path="menu" element={<MenuPage />} />
-              <Route path="thu-vien" element={<GalleryPage />} />
-              <Route path="dat-lich" element={<AppointmentPage />} />
-              <Route path="lien-he" element={<ContactPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-
-            <Route path="admin/login" element={<AdminLoginPage />} />
-
-            <Route element={<ProtectedRoute />}>
-              <Route path="admin" element={<AdminLayout />}>
-                <Route index element={<AdminHomePage />} />
-                <Route path="mon" element={<AdminItemsPage />} />
-                <Route path="nhom-mon" element={<AdminCategoriesPage />} />
-                <Route path="thu-vien" element={<AdminGalleryPage />} />
-                <Route path="lich-hen" element={<AdminAppointmentsPage />} />
-                <Route path="*" element={<AdminNotFoundPage />} />
+    <SiteProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route index element={<HomePage />} />
+                <Route path="gioi-thieu" element={<AboutPage />} />
+                <Route path="menu" element={<MenuPage />} />
+                <Route path="thu-vien" element={<GalleryPage />} />
+                <Route path="dat-lich" element={<AppointmentPage />} />
+                <Route path="lien-he" element={<ContactPage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-            </Route>
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </AuthProvider>
+
+              <Route path="admin/login" element={<AdminLoginPage />} />
+
+              <Route element={<ProtectedRoute />}>
+                <Route path="admin" element={<AdminLayout />}>
+                  <Route index element={<AdminHomePage />} />
+                  <Route path="mon" element={<AdminItemsPage />} />
+                  <Route path="nhom-mon" element={<AdminCategoriesPage />} />
+                  <Route path="thu-vien" element={<AdminGalleryPage />} />
+                  <Route path="lich-hen" element={<AdminAppointmentsPage />} />
+                  <Route path="tin-nhan" element={<AdminMessagesPage />} />
+                  <Route path="cai-dat" element={<AdminSettingsPage />} />
+                  <Route path="*" element={<AdminNotFoundPage />} />
+                </Route>
+              </Route>
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </AuthProvider>
+    </SiteProvider>
   );
 }

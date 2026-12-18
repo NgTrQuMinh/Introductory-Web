@@ -1,28 +1,26 @@
-import { SITE } from '../config/site.js';
-
 /** "07:30" -> 450 (phút từ 0h). */
 function toMinutes(time) {
   const [hour, minute] = String(time).split(':').map(Number);
   return hour * 60 + minute;
 }
 
-function findEntry(day) {
-  return SITE.openingHours.find((entry) => entry.day === day);
+function findEntry(openingHours, day) {
+  return (openingHours ?? []).find((entry) => entry.day === day);
 }
 
 /** Bảng giờ mở cửa theo thứ tự hiển thị: Thứ 2 → Chủ nhật. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-export function getWeekHours() {
-  return WEEK_ORDER.map((day) => findEntry(day)).filter(Boolean);
+export function getWeekHours(openingHours) {
+  return WEEK_ORDER.map((day) => findEntry(openingHours, day)).filter(Boolean);
 }
 
 /**
  * Trạng thái mở/đóng tại thời điểm `now` theo giờ máy người xem.
  * Trả về nhãn hiển thị và mốc mở cửa kế tiếp để trang chủ không phải tự tính.
  */
-export function getOpeningState(now = new Date()) {
-  const today = findEntry(now.getDay());
+export function getOpeningState(openingHours, now = new Date()) {
+  const today = findEntry(openingHours, now.getDay());
   const minutes = now.getHours() * 60 + now.getMinutes();
 
   if (today && !today.closed) {
@@ -42,7 +40,7 @@ export function getOpeningState(now = new Date()) {
   // Tìm mốc mở cửa kế tiếp trong 8 ngày (hôm nay có thể đã đóng).
   for (let offset = 0; offset < 8; offset += 1) {
     const day = (now.getDay() + offset) % 7;
-    const entry = findEntry(day);
+    const entry = findEntry(openingHours, day);
     if (!entry || entry.closed) continue;
 
     const open = toMinutes(entry.open);
@@ -69,7 +67,7 @@ export function formatDayHours(entry) {
 }
 
 /** Giờ mở cửa hôm nay, dùng cho dòng thông tin nhanh. */
-export function getTodayHours(now = new Date()) {
-  const today = findEntry(now.getDay());
+export function getTodayHours(openingHours, now = new Date()) {
+  const today = findEntry(openingHours, now.getDay());
   return { today, text: formatDayHours(today) };
 }

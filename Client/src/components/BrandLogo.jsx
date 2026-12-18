@@ -1,12 +1,22 @@
+import { useSite } from '../site/site-context.js';
 import { CoffeeBeanIcon } from './icons.jsx';
 
 /**
- * Logo chữ theo phương án dự phòng ở WBS 1.1 mục 2.2:
+ * Logo theo phương án dự phòng ở WBS 1.1 mục 2.2:
  * "chữ Nhà Gỗ font Lora 600 + biểu tượng hạt cà phê tối giản".
- * Khách chưa cung cấp file logo thật (thư mục 0.4 đang trống) — thay bằng <img> khi có.
+ * Khi chủ quán cấu hình logo trong `/admin/cai-dat` (F06.5) thì hiển thị ảnh thay chữ.
  */
 export default function BrandLogo({ tone = 'dark', className = '' }) {
+  const site = useSite();
   const light = tone === 'light';
+
+  if (site.logo) {
+    return (
+      <span className={`inline-flex items-center gap-2 ${className}`}>
+        <img src={site.logo} alt={site.name} className="h-8 w-auto max-w-[10rem] object-contain" />
+      </span>
+    );
+  }
 
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
@@ -18,7 +28,7 @@ export default function BrandLogo({ tone = 'dark', className = '' }) {
           light ? 'text-white' : 'text-ink'
         }`}
       >
-        Cà phê Nhà Gỗ
+        {site.name}
       </span>
     </span>
   );

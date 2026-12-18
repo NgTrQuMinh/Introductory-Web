@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 import { NAV_ITEMS } from '../config/navigation.js';
-import { SITE } from '../config/site.js';
+import { useSite } from '../site/site-context.js';
 import BrandLogo from './BrandLogo.jsx';
 import MobileMenu from './MobileMenu.jsx';
 import { ArrowUpRightIcon, MenuIcon, PhoneIcon } from './icons.jsx';
@@ -20,6 +20,7 @@ function desktopLinkClass({ isActive }) {
  * Desktop (≥1024px): logo + menu ngang + nút "Chỉ đường".
  */
 export default function SiteHeader() {
+  const site = useSite();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -40,7 +41,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 lg:h-16">
         <Link
           to="/"
-          aria-label="Cà phê Nhà Gỗ — về trang chủ"
+          aria-label={`${site.name} — về trang chủ`}
           className="flex min-h-11 items-center rounded-md"
         >
           <BrandLogo />
@@ -56,7 +57,7 @@ export default function SiteHeader() {
 
         <div className="hidden lg:block">
           <a
-            href={SITE.address.mapUrl}
+            href={site.address.mapUrl}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-11 items-center gap-1.5 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
@@ -68,8 +69,8 @@ export default function SiteHeader() {
 
         <div className="flex items-center gap-1 lg:hidden">
           <a
-            href={SITE.phone.href}
-            aria-label={`Gọi ${SITE.phone.display}`}
+            href={site.phone.href}
+            aria-label={`Gọi ${site.phone.display}`}
             className="flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-neutral-100"
           >
             <PhoneIcon className="h-5 w-5" />

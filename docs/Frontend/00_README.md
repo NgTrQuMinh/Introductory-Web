@@ -13,6 +13,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 | `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
 | `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP | ✅ v1.0 |
 | `4.7_Quan_ly_menu.md` | 4.7 | Admin CRUD món/nhóm món: danh sách + tìm/lọc, hộp thoại thêm/sửa, xoá mềm + hiện lại, chặn xoá nhóm còn món, 48 check CDP | ✅ v1.0 |
+| `4.8_Quan_Tri_Bo_Sung.md` | 4.8 | Bổ sung quản trị F06.2/F06.4/F06.5: tin nhắn (lọc, chi tiết, đã đọc, xoá), dashboard thật, cài đặt cơ sở (form + logo + giờ mở cửa) và `SiteProvider` áp dụng toàn web; API messages/dashboard/settings + 8 test API | ✅ xong phần kiểm chứng lint/format/test/build (UI thật kiểm ở 6.5) |
 | `6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md` | 6.2 | Kiểm thử giao diện trên máy tính thật (Chrome/Edge) + mô phỏng mobile CDP: 182 lượt quét, danh sách lỗi hiển thị (4 lỗi sửa + 1 phòng ngừa), checklist kiểm tra điện thoại thật | ✅ v1.0 (chờ xác nhận trên điện thoại thật) |
 | `6.4_Kiem_Thu_Hieu_Nang_Seo.md` | 6.4 | Lighthouse mobile 3 lượt × 6 trang trước/sau sửa: Performance 0,78→1,00, LCP 3,2s→0,76–1,6s, Accessibility 0,96→1,00, SEO 1,00; `robots.txt`/canonical/OG/Twitter/sitemap theo `VITE_SITE_URL`; kiểm kê ảnh và script `sharp` nén ảnh dùng tay | ✅ v1.0 (giới hạn SPA/tên miền/ảnh thật ghi trong tài liệu) |
 
@@ -38,7 +39,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 ## Quy ước
 
 - Mã nguồn trong `Client/src/`; trang ở `pages/`, thành phần dùng lại ở `components/`.
-- Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán ở `Client/src/config/site.js`.
+- Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán công khai đọc từ `GET /api/settings` qua `SiteProvider`/`useSite` (4.8).
 - Nội dung dài (câu chuyện, tiện ích, giờ mở cửa) cũng nằm trong `config/site.js` để thay bằng `settings` sau này mà không sửa JSX.
 - Màu/font/khoảng cách lấy từ `@theme` trong `Client/src/index.css` (nguồn: `docs/Thiết kế/design-tokens.css`).
 - Gọi API qua `services/api.js`, không gọi `fetch`/`axios` trực tiếp trong component.

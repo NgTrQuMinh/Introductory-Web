@@ -7,9 +7,11 @@ export function applyFieldErrors(error, fields, setError) {
   let mapped = false;
 
   for (const detail of details) {
-    const field = typeof detail?.field === 'string' ? detail.field.split('.')[0] : '';
-    if (fields.includes(field) && detail.message) {
-      setError(field, { type: 'server', message: detail.message });
+    const field = typeof detail?.field === 'string' ? detail.field : '';
+    const root = field.split('.')[0];
+    if (fields.includes(root) && detail.message) {
+      // Giữ đường dẫn lồng (ví dụ `openingHours.0.close`) để gắn lỗi đúng ô con.
+      setError(field || root, { type: 'server', message: detail.message });
       mapped = true;
     }
   }
