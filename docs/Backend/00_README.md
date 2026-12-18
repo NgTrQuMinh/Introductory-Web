@@ -19,6 +19,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.5_Dat_Lich_Hen.md` | 5.5 | Đặt lịch hẹn: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`, chặn trùng giờ 409, honeypot + rate limit, `/dat-lich` + `/admin/lich-hen` + 18 test, 25 check CDP | ✅ v1.0 |
 | `5.6_Log_Loi_Winston.md` | 5.6 | Ghi log lỗi bằng winston: console + `logs/combined.log` + `logs/error.log` (JSON, xoay vòng), requestLogger thay morgan, `X-Request-Id` khớp log + 8 test, 33 check chạy thật | ✅ v1.0 |
 | `6.1_Test_API_Jest_Supertest.md` | 6.1 | Test API bằng Jest + Supertest trên MongoDB trong bộ nhớ: đăng nhập + `/me`, CRUD nhóm/món, form liên hệ + honeypot/mail spy/rate limit + 18 test (tổng 218 test) | ✅ v1.0 |
+| `6.3_Kiem_Tra_Bao_Mat_Co_Ban.md` | 6.3 | Kiểm tra bảo mật cơ bản bằng HTTP thật trên API dev + Atlas dev: 17/17 endpoint admin không token trả 401, token rác/hết hạn 401, spam liên hệ/đặt lịch 429 ở lượt 6, honeypot không ghi CSDL, khoá đăng nhập, redirect `/admin/*`; bổ sung 9 test API (tổng 227 test) | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -49,6 +50,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 ```
 6.1 Test API bằng Jest + Supertest              ✅ xong (18 test API, tổng 218 test)
 6.2 Test giao diện thiết bị + danh sách lỗi     ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng mobile, 182 lượt quét sạch; chờ test điện thoại thật — xem docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md)
+6.3 Kiểm tra bảo mật cơ bản (API + spam form)  ✅ xong (17/17 endpoint admin không token trả 401, token rác/hết hạn 401; 5 lượt form liên hệ/đặt lịch 201 rồi lượt 6 trả 429; honeypot không ghi CSDL; khoá đăng nhập sau 5 lần sai; `/admin/*` chuyển về `/admin/login`; +9 test API, tổng 227 test — xem docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md)
 ```
 
 ## Quy ước
