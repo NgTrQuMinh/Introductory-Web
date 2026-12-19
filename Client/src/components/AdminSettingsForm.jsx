@@ -17,6 +17,7 @@ import {
   toSettingsFormValues,
 } from '../validation/admin-settings.js';
 import AdminFieldError from './AdminFieldError.jsx';
+import { CheckIcon } from './icons.jsx';
 import Spinner from './Spinner.jsx';
 
 const FIELDS = [
@@ -322,7 +323,7 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
               onChange={handleLogoFile}
               disabled={uploading}
               aria-describedby="settings-logo-file-hint"
-              className="mt-1.5 block min-h-12 w-full cursor-pointer rounded-sm border border-line bg-surface p-2 text-sm text-ink file:mr-3 file:rounded-sm file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:border-brand-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1.5 block min-h-12 w-full cursor-pointer rounded-sm border border-line bg-surface p-2 text-base text-ink file:mr-3 file:rounded-sm file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:border-brand-300 disabled:cursor-not-allowed disabled:opacity-60"
             />
             <p id="settings-logo-file-hint" className="mt-1.5 text-xs text-muted">
               JPG, PNG hoặc WebP, tối đa 2MB. Ảnh được tải lên ngay khi chọn tệp.
@@ -377,7 +378,7 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
         )}
       </fieldset>
 
-      <fieldset className="border-t border-line pt-5">
+      <fieldset className="min-w-0 border-t border-line pt-5">
         <legend className="font-heading text-lg font-semibold text-ink">Giờ mở cửa</legend>
         <p className="mt-1 text-sm text-muted">
           Mỗi ngày một dòng; giờ theo định dạng 24 giờ HH:mm. Bỏ chọn “Mở cửa” nếu quán nghỉ ngày
@@ -390,10 +391,10 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
           </p>
         )}
 
-        <div className="mt-3 overflow-x-auto rounded-md border border-line bg-surface">
-          <table className="w-full min-w-[34rem] border-collapse text-sm">
+        <div className="mt-3 overflow-hidden rounded-md border border-line bg-surface">
+          <table className="block w-full border-collapse text-sm sm:table">
             <caption className="sr-only">Giờ mở cửa 7 ngày trong tuần</caption>
-            <thead>
+            <thead className="hidden sm:table-header-group">
               <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                 <th scope="col" className="px-3 py-2 font-semibold">
                   Ngày
@@ -409,18 +410,27 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {DAYS.map((day, index) => {
                 const row = openingHours?.[index] ?? { day, closed: false };
                 const rowErrors = errors.openingHours?.[index];
                 const closed = Boolean(row.closed);
 
                 return (
-                  <tr key={day} className="border-b border-line last:border-b-0">
-                    <th scope="row" className="px-3 py-2.5 text-left font-medium text-ink">
+                  <tr
+                    key={day}
+                    className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-line p-3 last:border-b-0 sm:table-row sm:border-b sm:p-0"
+                  >
+                    <th
+                      scope="row"
+                      className="col-span-2 text-left font-medium text-ink sm:table-cell sm:px-3 sm:py-2.5"
+                    >
                       {DAY_LABELS[day]}
                     </th>
-                    <td className="px-3 py-2">
+                    <td className="block min-w-0 sm:table-cell sm:px-3 sm:py-2">
+                      <label className="mb-1 block text-xs font-semibold text-muted sm:hidden">
+                        Giờ mở
+                      </label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -430,7 +440,7 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
                         aria-describedby={
                           rowErrors?.open ? `settings-hours-${day}-open-error` : undefined
                         }
-                        className={`${controlClass(rowErrors?.open)} min-h-11 max-w-[8rem] ${
+                        className={`${controlClass(rowErrors?.open)} min-h-11 w-full sm:max-w-[8rem] ${
                           closed ? 'bg-neutral-100 text-muted' : ''
                         }`}
                         {...register(`openingHours.${index}.open`)}
@@ -440,7 +450,10 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
                         message={rowErrors?.open?.message}
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="block min-w-0 sm:table-cell sm:px-3 sm:py-2">
+                      <label className="mb-1 block text-xs font-semibold text-muted sm:hidden">
+                        Giờ đóng
+                      </label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -450,7 +463,7 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
                         aria-describedby={
                           rowErrors?.close ? `settings-hours-${day}-close-error` : undefined
                         }
-                        className={`${controlClass(rowErrors?.close)} min-h-11 max-w-[8rem] ${
+                        className={`${controlClass(rowErrors?.close)} min-h-11 w-full sm:max-w-[8rem] ${
                           closed ? 'bg-neutral-100 text-muted' : ''
                         }`}
                         {...register(`openingHours.${index}.close`)}
@@ -460,17 +473,23 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
                         message={rowErrors?.close?.message}
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="col-span-2 block sm:table-cell sm:px-3 sm:py-2">
                       <label
                         htmlFor={`settings-hours-${day}-closed`}
-                        className="inline-flex min-h-11 items-center gap-2 text-sm"
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm"
                       >
                         <input
                           id={`settings-hours-${day}-closed`}
                           type="checkbox"
-                          className="h-5 w-5 accent-brand-600"
+                          className="peer sr-only"
                           {...register(`openingHours.${index}.closed`)}
                         />
+                        <span
+                          aria-hidden="true"
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-line bg-surface text-transparent peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2"
+                        >
+                          <CheckIcon className="h-3.5 w-3.5" />
+                        </span>
                         <span>{closed ? 'Nghỉ' : 'Mở cửa'}</span>
                       </label>
                     </td>
