@@ -11,7 +11,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 | `4.3_Trang_chu_Gioi_thieu.md` | 4.3 | Trang chủ + Giới thiệu hoàn chỉnh: hero, món từ API, giờ mở cửa 7 ngày, bản đồ lazy, SEO từng trang, 4 ảnh minh hoạ | ✅ v1.0 |
 | `4.4_Trang_Menu.md` | 4.4 | Trang Menu từ API: tabs nhóm, lọc tại chỗ, thẻ món, nhóm rỗng ẩn, ảnh lazy + placeholder, 41 check CDP | ✅ v1.0 |
 | `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
-| `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP | ✅ v1.0 |
+| `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP; bổ sung 8.2: trang `/admin/doi-mat-khau` + 3 test API | ✅ v1.1 |
 | `4.7_Quan_ly_menu.md` | 4.7 | Admin CRUD món/nhóm món: danh sách + tìm/lọc, hộp thoại thêm/sửa, xoá mềm + hiện lại, chặn xoá nhóm còn món, 48 check CDP | ✅ v1.0 |
 | `4.8_Quan_Tri_Bo_Sung.md` | 4.8 | Bổ sung quản trị F06.2/F06.4/F06.5: tin nhắn (lọc, chi tiết, đã đọc, xoá), dashboard thật, cài đặt cơ sở (form + logo + giờ mở cửa) và `SiteProvider` áp dụng toàn web; API messages/dashboard/settings + 9 test API (GET settings chỉ trả trường khách dùng, logo `/uploads/` hoặc http(s)) | ✅ v1.0 (UI thật và luồng end-to-end đã kiểm chứng ở 6.5) |
 | `6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md` | 6.2 | Kiểm thử giao diện trên máy tính thật (Chrome/Edge) + mô phỏng mobile CDP: 182 lượt quét, danh sách lỗi hiển thị (4 lỗi sửa + 1 phòng ngừa), checklist kiểm tra điện thoại thật | ✅ v1.0 (chờ xác nhận trên điện thoại thật) |

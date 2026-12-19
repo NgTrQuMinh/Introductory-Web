@@ -27,6 +27,7 @@ const AdminGalleryPage = lazy(() => import('./pages/AdminGalleryPage.jsx'));
 const AdminAppointmentsPage = lazy(() => import('./pages/AdminAppointmentsPage.jsx'));
 const AdminMessagesPage = lazy(() => import('./pages/AdminMessagesPage.jsx'));
 const AdminSettingsPage = lazy(() => import('./pages/AdminSettingsPage.jsx'));
+const AdminChangePasswordPage = lazy(() => import('./pages/AdminChangePasswordPage.jsx'));
 
 function RouteFallback() {
   return (
@@ -60,6 +61,7 @@ function RouteFallback() {
  *   /admin/lich-hen quản lý lịch hẹn (WBS 5.5)
  *   /admin/tin-nhan quản lý tin nhắn liên hệ (F06.4, WBS 4.8)
  *   /admin/cai-dat  cài đặt thông tin cơ sở (F06.5, WBS 4.8)
+ *   /admin/doi-mat-khau đổi mật khẩu quản trị (WBS 8.2)
  *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
  * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6; CRUD 4.7.
  */
@@ -92,6 +94,7 @@ export default function App() {
                   <Route path="lich-hen" element={<AdminAppointmentsPage />} />
                   <Route path="tin-nhan" element={<AdminMessagesPage />} />
                   <Route path="cai-dat" element={<AdminSettingsPage />} />
+                  <Route path="doi-mat-khau" element={<AdminChangePasswordPage />} />
                   <Route path="*" element={<AdminNotFoundPage />} />
                 </Route>
               </Route>

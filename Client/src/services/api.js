@@ -70,4 +70,7 @@ export const api = {
 
   /** GET /api/auth/me — cần token. */
   me: async () => unwrap(await http.get('/auth/me')),
+
+  /** PUT /api/auth/password — đổi mật khẩu, server trả token mới và thu hồi token cũ (WBS 8.2). */
+  changePassword: async (payload) => unwrap(await http.put('/auth/password', payload)),
 };

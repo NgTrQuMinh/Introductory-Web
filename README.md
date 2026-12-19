@@ -67,24 +67,25 @@ npm run dev:client # chỉ chạy web
 
 ## Giao diện
 
-| Đường dẫn         | Trang              | Trạng thái                                                                                   |
-| ----------------- | ------------------ | -------------------------------------------------------------------------------------------- |
-| `/`               | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ)                                                   |
-| `/gioi-thieu`     | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)                                                     |
-| `/menu`           | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)                                                          |
-| `/thu-vien`       | Thư viện ảnh       | ✅ 5.4: lưới ảnh từ API, xem lớn                                                             |
-| `/dat-lich`       | Đặt lịch hẹn       | ✅ 5.5: form, chặn trùng giờ 409                                                             |
-| `/lien-he`        | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)                                                          |
-| `/admin/login`    | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)                                                            |
-| `/admin`          | Tổng quan quản trị | ✅ 4.6 + 4.8: bắt buộc đăng nhập, dashboard thật (số món/nhóm, tin chưa đọc, 5 tin mới nhất) |
-| `/admin/mon`      | Quản lý món        | ✅ 4.7: thêm, sửa, xoá mềm, hiện lại                                                         |
-| `/admin/nhom-mon` | Quản lý nhóm món   | ✅ 4.7: CRUD nhóm, chặn xoá khi còn món                                                      |
-| `/admin/thu-vien` | Quản lý thư viện   | ✅ 5.4: upload, sửa, ẩn mềm, hiện lại                                                        |
-| `/admin/lich-hen` | Quản lý lịch hẹn   | ✅ 5.5: lọc, xác nhận, huỷ, hoàn tất                                                         |
-| `/admin/tin-nhan` | Quản lý tin nhắn   | ✅ 4.8: lọc, xem chi tiết, đánh dấu đã đọc, xoá hẳn                                          |
-| `/admin/cai-dat`  | Cài đặt cơ sở      | ✅ 4.8: sửa tên/liên hệ/mạng xã hội/logo/giờ mở cửa, áp dụng toàn web                        |
-| `/admin/*`        | Màn hình quản trị  | 🔒 4.6 chặn truy cập; đủ 7 màn quản lý                                                       |
-| `*`               | 404                | Đã có                                                                                        |
+| Đường dẫn             | Trang                 | Trạng thái                                                                                   |
+| --------------------- | --------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                   | Trang chủ             | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ)                                                   |
+| `/gioi-thieu`         | Giới thiệu quán       | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)                                                     |
+| `/menu`               | Menu                  | ✅ đầy đủ ở 4.4 (nhóm + món từ API)                                                          |
+| `/thu-vien`           | Thư viện ảnh          | ✅ 5.4: lưới ảnh từ API, xem lớn                                                             |
+| `/dat-lich`           | Đặt lịch hẹn          | ✅ 5.5: form, chặn trùng giờ 409                                                             |
+| `/lien-he`            | Liên hệ               | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)                                                          |
+| `/admin/login`        | Đăng nhập quản trị    | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)                                                            |
+| `/admin`              | Tổng quan quản trị    | ✅ 4.6 + 4.8: bắt buộc đăng nhập, dashboard thật (số món/nhóm, tin chưa đọc, 5 tin mới nhất) |
+| `/admin/mon`          | Quản lý món           | ✅ 4.7: thêm, sửa, xoá mềm, hiện lại                                                         |
+| `/admin/nhom-mon`     | Quản lý nhóm món      | ✅ 4.7: CRUD nhóm, chặn xoá khi còn món                                                      |
+| `/admin/thu-vien`     | Quản lý thư viện      | ✅ 5.4: upload, sửa, ẩn mềm, hiện lại                                                        |
+| `/admin/lich-hen`     | Quản lý lịch hẹn      | ✅ 5.5: lọc, xác nhận, huỷ, hoàn tất                                                         |
+| `/admin/tin-nhan`     | Quản lý tin nhắn      | ✅ 4.8: lọc, xem chi tiết, đánh dấu đã đọc, xoá hẳn                                          |
+| `/admin/cai-dat`      | Cài đặt cơ sở         | ✅ 4.8: sửa tên/liên hệ/mạng xã hội/logo/giờ mở cửa, áp dụng toàn web                        |
+| `/admin/doi-mat-khau` | Đổi mật khẩu quản trị | ✅ 8.2: tự đổi mật khẩu admin, thu hồi phiên cũ                                              |
+| `/admin/*`            | Màn hình quản trị     | 🔒 4.6 chặn truy cập; đủ 7 màn quản lý + đổi mật khẩu                                        |
+| `*`                   | 404                   | Đã có                                                                                        |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
 
@@ -142,10 +143,11 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Chưa đăng nhập mà mở `/admin` hoặc `/admin/...` thì bị chuyển về `/admin/login`; đăng nhập xong quay lại đúng đường dẫn đang định vào.
 - Mở lại web khi còn token: `AuthProvider` gọi `GET /api/auth/me` để xác nhận; token hỏng/hết hạn (`401`) thì tự xoá và về đăng nhập. Lỗi mạng thì hiện **Thử lại** chứ không đá ra ngoài oan.
 - Bất kỳ API nào trả `401` (token hết hạn/bị thu hồi sau khi đổi mật khẩu) đều tự đăng xuất trong tab hiện tại.
+- `/admin/doi-mat-khau` (bổ sung WBS 8.2): chủ quán tự đổi mật khẩu admin — mật khẩu hiện tại, mật khẩu mới ≥ 8 ký tự và khác mật khẩu cũ, nhập lại mật khẩu mới; gọi `PUT /api/auth/password`. Server tăng `tokenVersion` (token cũ ở tab/thiết bị khác bị `401` và tự đăng xuất) rồi trả token mới; client lưu ngay token mới nên phiên hiện tại tiếp tục làm việc. Vào từ mục nav “Đổi mật khẩu” hoặc khối “Bảo mật tài khoản” ở `/admin`.
 - Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
 - Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
 - `/admin` là dashboard thật (4.8, F06.2): gọi `GET /api/dashboard` hiển thị số món, số nhóm, số tin chưa đọc, 5 tin mới nhất (link tới `/admin/tin-nhan`), vẫn giữ thông tin tài khoản/vai trò/lần đăng nhập/phiên và lối tắt quản lý; có trạng thái tải/lỗi/rỗng. Mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
-- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện · Lịch hẹn · Tin nhắn · Cài đặt) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại và tự đưa tab đang mở vào tầm nhìn.
+- Thanh nav quản trị (Tổng quan · Món · Nhóm món · Thư viện · Lịch hẹn · Tin nhắn · Cài đặt · Đổi mật khẩu) nằm dưới header, mỗi mục cao ≥ 44px, cuộn ngang trên điện thoại và tự đưa tab đang mở vào tầm nhìn.
 - `/admin/mon`: danh sách món gồm cả món đang ẩn, tìm không dấu (`tra dao` ra “Trà đào”), lọc theo nhóm/trạng thái, thống kê tổng · đang hiện · đang ẩn. Thêm/sửa trong hộp thoại `<dialog>` (Escape đóng, focus trả về nút mở); lỗi 400 gắn đúng ô, 409 trùng slug hiện trong hộp thoại.
 - Xoá món là **xoá mềm**: `DELETE /api/items/:id` đặt `isActive = false`, món biến mất khỏi web công khai nhưng vẫn nằm trong danh sách quản trị với nhãn “Đang ẩn” và nút **Hiện lại**.
 - `/admin/nhom-mon`: CRUD nhóm món; slug tự sinh khi tạo và giữ nguyên khi đổi tên; nút xoá bị khoá khi nhóm còn món đang hiển thị (server trả 409 nếu UI lỗi thời), nhóm đã xoá vẫn hiện để bật lại.
@@ -245,14 +247,14 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── pages/          # Home, About, Menu, Gallery, Appointment, Contact, AdminLogin,
 │       │                   # AdminHome, AdminItems, AdminCategories, AdminGallery,
 │       │                   # AdminAppointments, AdminMessages, AdminSettings,
-│       │                   # AdminNotFound, NotFound
+│       │                   # AdminChangePassword, AdminNotFound, NotFound
 │       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
 │       ├── site/           # SiteProvider.jsx, site-context.js (useSite), site-view.js (map settings → SITE)
 │       ├── utils/          # format.js (giá, ngày giờ), openingHours.js, ui.js (lớp ô/nút),
 │       │                   # formErrors.js (gắn lỗi 400 vào ô, hỗ trợ đường dẫn lồng),
 │       │                   # appointmentStatus.js, ipHash.js (băm IP liên hệ)
-│       ├── validation/     # contact.js, appointment.js, login.js, admin-menu.js,
-│       │                   # admin-gallery.js, admin-settings.js
+│       ├── validation/     # contact.js, appointment.js, login.js, change-password.js,
+│       │                   # admin-menu.js, admin-gallery.js, admin-settings.js
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
