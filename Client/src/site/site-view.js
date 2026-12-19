@@ -62,7 +62,7 @@ function mapOpeningHours(hours) {
 }
 
 export function buildSite(settings) {
-  if (!settings || typeof settings !== 'object') return FALLBACK_SITE;
+  if (!settings || typeof settings !== 'object') return { ...FALLBACK_SITE, hasZalo: false };
 
   const configuredName = clean(settings.businessName);
   const name =
@@ -89,6 +89,7 @@ export function buildSite(settings) {
       : '';
 
   const facebookValue = clean(settings.socialLinks?.facebook);
+  const instagramValue = clean(settings.socialLinks?.instagram);
   const aboutText = clean(settings.about);
 
   return {
@@ -98,11 +99,12 @@ export function buildSite(settings) {
     address: { text: addressText, mapUrl, mapEmbedUrl },
     phone: { display: phoneDisplay, href: toTelHref(phoneDisplay) },
     zalo,
+    hasZalo: isHttpUrl(zaloValue),
     email: clean(settings.email) || FALLBACK_SITE.email,
     openingHours: mapOpeningHours(settings.openingHours),
     social: {
       facebook: isHttpUrl(facebookValue) ? facebookValue : '',
-      zalo,
+      instagram: isHttpUrl(instagramValue) ? instagramValue : '',
     },
     logo,
     about: {

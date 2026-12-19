@@ -107,6 +107,14 @@ export function ArrowUpRightIcon({ className }) {
   );
 }
 
+export function ArrowUpIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </Svg>
+  );
+}
+
 export function ChatIcon({ className }) {
   return (
     <Svg className={className}>
@@ -120,6 +128,16 @@ export function FacebookIcon({ className }) {
   return (
     <Svg className={className} filled>
       <path d="M14 8.5V6.8c0-.8.5-1 1-1h2.3V2.1L14.2 2C11.1 2 10 3.9 10 6.4v2.1H7.5V12H10v10h4V12h2.8l.4-3.5H14Z" />
+    </Svg>
+  );
+}
+
+export function InstagramIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
     </Svg>
   );
 }

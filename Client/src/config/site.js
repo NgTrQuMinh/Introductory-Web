@@ -38,10 +38,10 @@ export const SITE = {
   zalo: 'https://zalo.me/0905123456',
   email: 'xin-chao@nhago.vn',
   openingHours: OPENING_HOURS,
-  // Facebook để trống vì khách chưa cung cấp URL; footer tự ẩn khi rỗng.
+  // Facebook/Instagram để trống vì khách chưa cung cấp URL; footer tự ẩn khi rỗng.
   social: {
     facebook: '',
-    zalo: 'https://zalo.me/0905123456',
+    instagram: '',
   },
   amenities: [
     { icon: 'wifi', label: 'Wifi miễn phí' },
