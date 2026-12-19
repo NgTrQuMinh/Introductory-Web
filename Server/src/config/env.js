@@ -20,6 +20,14 @@ function parseBoolean(value) {
   return /^(1|true|yes|on)$/i.test(String(value || '').trim());
 }
 
+// Thư mục upload: đường dẫn tuyệt đối (vd: /var/data/uploads trên Render Persistent Disk)
+// được giữ nguyên; đường dẫn tương đối tính từ thư mục Server/.
+function resolveUploadDir(value) {
+  const raw = (value || '').trim() || 'public/uploads';
+  if (path.isAbsolute(raw)) return raw;
+  return path.resolve(__dirname, '../../', raw);
+}
+
 // Cổng 465 mặc định dùng TLS ngay từ đầu; 587/25 dùng STARTTLS.
 const smtpPort = Number(process.env.SMTP_PORT) || 587;
 
@@ -60,13 +68,11 @@ const env = {
   // Upload ảnh (WBS 5.3): thư mục lưu file + dung lượng tối đa mỗi ảnh.
   // Mặc định Server/public/uploads được phục vụ tại /uploads.
   upload: {
-    dir: path.resolve(
-      __dirname,
-      '../../',
-      (process.env.UPLOAD_DIR || 'public/uploads').trim() || 'public/uploads',
-    ),
+    dir: resolveUploadDir(process.env.UPLOAD_DIR),
     maxBytes: Number(process.env.UPLOAD_MAX_BYTES) || 2 * 1024 * 1024,
   },
+  // Bản build production của Client (Vite xuất ra Client/dist), Express phục vụ ở production (WBS 7.2).
+  clientDistDir: path.resolve(__dirname, '../../../Client/dist'),
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Ghi log (WBS 5.6): mức log + thư mục file log, tính từ Server/.

@@ -35,7 +35,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 ```
 6.2 Kiểm thử giao diện máy tính thật + mô phỏng mobile  ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng 320–1920px, 182 lượt sạch lỗi; còn chờ test trên điện thoại thật, xem checklist trong tài liệu)
 6.4 Lighthouse mobile + tối ưu ảnh + SEO cơ bản       ✅ xong phần đo được (6 trang đạt Performance 0,98–1,00 · Accessibility 1,00 · SEO 1,00 · LCP < 3s; ảnh hiện tại là SVG, script sharp đã kiểm chứng bằng ảnh mẫu; middleware compression nén gzip API/file tĩnh, 3 test API; tên miền/ảnh thật chưa có — xem docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md)
-6.5 Kiểm thử tổng thể các hạng mục đã triển khai     ✅ xong phần đo được (152/152 check API, audit public/admin/Edge 0 lỗi sau sửa, 3 nhóm lỗi UI S2/S3 đã sửa, 1 mail thử Ethereal, Lighthouse 6/6 trang đạt ngưỡng, dữ liệu [SMOKE65] đã dọn sạch; còn 1 đề xuất S4, nhánh 4.8 chưa merge main — xem docs/Frontend/6.5_Kiem_Thu_Tong_The.md)
+6.5 Kiểm thử tổng thể các hạng mục đã triển khai     ✅ xong phần đo được (152/152 check API, audit public/admin/Edge 0 lỗi sau sửa, 3 nhóm lỗi UI S2/S3 đã sửa, 1 mail thử Ethereal, Lighthouse 6/6 trang đạt ngưỡng, dữ liệu [SMOKE65] đã dọn sạch; còn 1 đề xuất S4; nhánh 4.8 đã merge — xem docs/Frontend/6.5_Kiem_Thu_Tong_The.md)
 ```
 
 ## Quy ước
