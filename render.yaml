@@ -8,7 +8,8 @@ services:
     plan: starter # cần gói trả phí để gắn Persistent Disk bên dưới
     region: singapore
     branch: main
-    buildCommand: npm ci && npm run build
+    # Vite và plugin build nằm trong devDependencies của Client — phải cài cả dev khi build.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health/ready
     envVars:
