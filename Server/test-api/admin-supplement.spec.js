@@ -90,6 +90,28 @@ function validSettings(overrides = {}) {
   };
 }
 
+const PUBLIC_SETTINGS_FIELDS = [
+  'businessName',
+  'tagline',
+  'about',
+  'address',
+  'phone',
+  'email',
+  'zalo',
+  'openingHours',
+  'mapUrl',
+  'socialLinks',
+  'logo',
+];
+const HIDDEN_SETTINGS_FIELDS = ['key', 'createdAt', 'updatedAt', 'id', '_id', '__v'];
+
+function expectPublicSettingsShape(data) {
+  expect(Object.keys(data).sort()).toEqual([...PUBLIC_SETTINGS_FIELDS].sort());
+  for (const hidden of HIDDEN_SETTINGS_FIELDS) {
+    expect(data).not.toHaveProperty(hidden);
+  }
+}
+
 describe('phân quyền API quản trị bổ sung', () => {
   it('các endpoint tin nhắn, tổng quan và PUT settings đều trả 401 khi chưa đăng nhập', async () => {
     const attempts = [
@@ -285,15 +307,16 @@ describe('tổng quan quản trị /api/dashboard (F06.2)', () => {
 });
 
 describe('cài đặt cơ sở /api/settings (F06.5)', () => {
-  it('GET công khai trả bản ghi mặc định singleton', async () => {
+  it('GET công khai chỉ trả trường khách dùng, không lộ metadata nội bộ', async () => {
     const res = await request(app).get('/api/settings');
     expect(res.status).toBe(200);
+    expectPublicSettingsShape(res.body.data);
     expect(res.body.data).toMatchObject({
-      id: expect.stringMatching(/^[0-9a-f]{24}$/),
       businessName: 'Cơ sở kinh doanh',
       openingHours: expect.any(Array),
     });
     expect(res.body.data.openingHours).toHaveLength(7);
+    expect(res.body.data.openingHours[0]).not.toHaveProperty('_id');
     expect(await Settings.countDocuments()).toBe(1);
   });
 
@@ -301,6 +324,7 @@ describe('cài đặt cơ sở /api/settings (F06.5)', () => {
     const payload = validSettings();
     const updated = await auth(request(app).put('/api/settings')).send(payload);
     expect(updated.status).toBe(200);
+    expectPublicSettingsShape(updated.body.data);
     expect(updated.body.data).toMatchObject({
       businessName: payload.businessName,
       tagline: payload.tagline,
@@ -315,9 +339,9 @@ describe('cài đặt cơ sở /api/settings (F06.5)', () => {
     });
     expect(updated.body.data.openingHours).toHaveLength(7);
     expect(updated.body.data.openingHours[6]).toMatchObject({ day: 7, closed: true });
-    expect(updated.body.data.key).toBe('main');
 
     const publicRes = await request(app).get('/api/settings');
+    expectPublicSettingsShape(publicRes.body.data);
     expect(publicRes.body.data).toMatchObject(payload);
     expect(await Settings.countDocuments()).toBe(1);
 
@@ -325,11 +349,51 @@ describe('cài đặt cơ sở /api/settings (F06.5)', () => {
       tagline: 'Khẩu hiệu mới',
     });
     expect(partial.status).toBe(200);
+    expectPublicSettingsShape(partial.body.data);
     expect(partial.body.data).toMatchObject({
       businessName: payload.businessName,
       tagline: 'Khẩu hiệu mới',
       address: payload.address,
     });
+    expect(await Settings.countDocuments()).toBe(1);
+  });
+
+  it('logo chỉ nhận /uploads/ hợp lệ hoặc URL http(s); chặn //, .., javascript:, data:', async () => {
+    const validLogos = [
+      '',
+      '/uploads/logo.png',
+      '/uploads/image-1797603717078-d1baa1f106b0.png',
+      'https://cdn.example.com/logo.png',
+      'http://localhost:5000/uploads/logo.webp',
+    ];
+    for (const logo of validLogos) {
+      const res = await auth(request(app).put('/api/settings')).send({ logo });
+      expect(res.status).toBe(200);
+      expect(res.body.data.logo).toBe(logo);
+    }
+
+    const invalidLogos = [
+      'javascript:alert(1)',
+      'data:image/png;base64,abc',
+      '//evil.example/logo.png',
+      '/uploads/../secret.png',
+      '/uploads/a/../b.png',
+      '/uploads//evil.png',
+      '/uploads/a/b.png',
+      '/uploads/%2e%2e/secret.png',
+      '/uploads/a\\b.png',
+      '/logo.png',
+      'ftp://example.com/logo.png',
+    ];
+    for (const logo of invalidLogos) {
+      const res = await auth(request(app).put('/api/settings')).send({ logo });
+      expect({ logo, status: res.status }).toEqual({ logo, status: 400 });
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(res.body.error.details.map((detail) => detail.field)).toContain('logo');
+    }
+
+    const current = await Settings.findOne({ key: 'main' });
+    expect(current.logo).toBe('http://localhost:5000/uploads/logo.webp');
     expect(await Settings.countDocuments()).toBe(1);
   });
 
@@ -344,7 +408,10 @@ describe('cài đặt cơ sở /api/settings (F06.5)', () => {
       { body: { zalo: 'javascript:alert(1)' }, field: 'zalo' },
       { body: { mapUrl: 'ftp://maps.example' }, field: 'mapUrl' },
       { body: { logo: 'data:image/png;base64,abc' }, field: 'logo' },
+      { body: { logo: 'javascript:alert(1)' }, field: 'logo' },
       { body: { logo: '//evil.example/logo.png' }, field: 'logo' },
+      { body: { logo: '/uploads/../secret.png' }, field: 'logo' },
+      { body: { logo: '/uploads//evil.png' }, field: 'logo' },
       {
         body: { socialLinks: { facebook: 'javascript:alert(1)' } },
         field: 'socialLinks.facebook',

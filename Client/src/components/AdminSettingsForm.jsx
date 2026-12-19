@@ -360,8 +360,8 @@ export default function AdminSettingsForm({ settings, onSaved, onCancel }) {
               {...register('logo')}
             />
             <p id="settings-logo-hint" className="mt-1.5 text-xs text-muted">
-              Tự điền sau khi tải lên, hoặc dán đường dẫn bắt đầu bằng <code>/</code> hay{' '}
-              <code>http(s)://</code>. Để trống để dùng logo chữ Nhà Gỗ.
+              Tự điền sau khi tải lên, hoặc dán đường dẫn bắt đầu bằng <code>/uploads/</code> (không
+              chứa <code>..</code>) hay <code>http(s)://</code>. Để trống để dùng logo chữ Nhà Gỗ.
             </p>
             <AdminFieldError id="settings-logo-error" message={errors.logo?.message} />
           </div>

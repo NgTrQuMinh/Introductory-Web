@@ -190,7 +190,7 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
-npm test             # test server: node:test (200 test) + Jest API (35 test), không cần Atlas
+npm test             # test server: node:test (200 test) + Jest API (36 test), không cần Atlas
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
