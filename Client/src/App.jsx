@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import { AuthProvider } from './auth/AuthProvider.jsx';
 import AppShell from './components/AppShell.jsx';
+import ScrollToTop from './components/ScrollToTop.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import AppointmentPage from './pages/AppointmentPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
@@ -67,6 +68,7 @@ export default function App() {
     <SiteProvider>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route element={<AppShell />}>

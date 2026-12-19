@@ -5,16 +5,27 @@ import { useSite } from '../site/site-context.js';
 import { getTodayHours } from '../utils/openingHours.js';
 import BrandLogo from './BrandLogo.jsx';
 import {
+  ArrowUpIcon,
   ArrowUpRightIcon,
   ChatIcon,
   ClockIcon,
   FacebookIcon,
+  InstagramIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
 } from './icons.jsx';
 
 const YEAR = new Date().getFullYear();
+
+function scrollToTop() {
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  });
+}
 
 /**
  * Footer 4 tầng theo WBS 1.1 mục 1.3: logo + giới thiệu, liên hệ,
@@ -23,6 +34,7 @@ const YEAR = new Date().getFullYear();
 export default function SiteFooter() {
   const site = useSite();
   const todayHours = getTodayHours(site.openingHours).text;
+  const hasSocial = Boolean(site.social.facebook || site.social.instagram);
 
   return (
     <footer className="bg-brand-800 text-brand-100">
@@ -33,15 +45,17 @@ export default function SiteFooter() {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-100/80">
               {site.tagline}
             </p>
-            <a
-              href={site.zalo}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-brand-700 px-4 text-sm font-semibold text-brand-100 hover:border-brand-300 hover:text-white"
-            >
-              <ChatIcon className="h-4 w-4" />
-              Nhắn Zalo
-            </a>
+            {site.hasZalo && (
+              <a
+                href={site.zalo}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-brand-700 px-4 text-sm font-semibold text-brand-100 hover:border-brand-300 hover:text-white"
+              >
+                <ChatIcon className="h-4 w-4" />
+                Nhắn Zalo
+              </a>
+            )}
           </div>
 
           <div className="lg:col-span-4">
@@ -97,36 +111,53 @@ export default function SiteFooter() {
               ))}
             </ul>
 
-            <div className="mt-4 flex items-center gap-2">
-              {site.social.facebook && (
-                <a
-                  href={site.social.facebook}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Facebook ${site.name}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-md border border-brand-700 text-brand-100 hover:border-brand-300 hover:text-white"
-                >
-                  <FacebookIcon className="h-4 w-4" />
-                </a>
-              )}
-              <a
-                href={site.social.zalo}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Zalo ${site.name}`}
-                className="flex h-11 w-11 items-center justify-center rounded-md border border-brand-700 text-brand-100 hover:border-brand-300 hover:text-white"
-              >
-                <ChatIcon className="h-4 w-4" />
-              </a>
-            </div>
+            {hasSocial && (
+              <div className="mt-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-200">
+                  Theo dõi quán
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  {site.social.facebook && (
+                    <a
+                      href={site.social.facebook}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Facebook ${site.name}`}
+                      className="flex h-11 w-11 items-center justify-center rounded-md border border-brand-700 text-brand-100 hover:border-brand-300 hover:text-white"
+                    >
+                      <FacebookIcon className="h-4 w-4" />
+                    </a>
+                  )}
+                  {site.social.instagram && (
+                    <a
+                      href={site.social.instagram}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Instagram ${site.name}`}
+                      className="flex h-11 w-11 items-center justify-center rounded-md border border-brand-700 text-brand-100 hover:border-brand-300 hover:text-white"
+                    >
+                      <InstagramIcon className="h-4 w-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-brand-700 pt-6 text-xs text-brand-100/80 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-brand-700 pt-6 text-xs text-brand-100/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {YEAR} {site.name}. Giữ mọi quyền.
           </p>
           <p>Cà phê rang tại quán · Bánh nướng mỗi sáng</p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 self-start rounded-md border border-brand-700 px-3.5 text-xs font-semibold text-brand-100 hover:border-brand-300 hover:text-white sm:self-auto"
+          >
+            <ArrowUpIcon className="h-4 w-4" />
+            Lên đầu trang
+          </button>
         </div>
       </div>
     </footer>

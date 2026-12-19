@@ -136,7 +136,7 @@ settingsSchema.statics.getSingleton = function getSingleton() {
   return this.findOneAndUpdate(
     { key: 'main' },
     { $setOnInsert: { key: 'main' } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
 };
 
