@@ -3,7 +3,7 @@
 Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose) + winston**.
 Dự án mẫu cho quán cà phê — 6 trang công khai + 1 khu quản trị.
 
-> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`), triển khai (`docs/Triển khai/`).
+> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`), triển khai (`docs/Triển khai/`), bàn giao (`docs/Bàn giao/`).
 
 ## Yêu cầu
 
@@ -186,6 +186,18 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 - Không muốn nhập tay: đặt `ADMIN_PASSWORD` trong môi trường (dùng cho CI).
 - `--password` chỉ nên dùng khi thử nhanh — mật khẩu sẽ nằm trong lịch sử shell.
 - Xem đầy đủ: `npm run create-admin -- --help` hoặc `docs/Backend/3.6_Script_Admin.md`.
+
+## Bàn giao (WBS 8.1–8.2)
+
+Hồ sơ bàn giao, nghiệm thu và thanh toán đợt cuối nằm trong `docs/Bàn giao/`:
+
+- `00_README.md` — **nội bộ**: danh mục, quy trình bàn giao 7 bước, checklist trước khi ký nghiệm thu (theo DoD `0.2` mục 10), nguyên tắc không ghi mật khẩu/khóa bí mật, mẫu tin nhắn gửi khách.
+- `8.1_Huong_Dan_Su_Dung_Admin.md` — **gửi khách**, bản 1 trang: đăng nhập, tự đổi mật khẩu tại `/admin/doi-mat-khau`, dùng các mục quản trị, thao tác thường gặp và xử lý sự cố.
+- `8.1_Ho_So_Ban_Giao.md` — **gửi khách**: nơi đặt tên miền/hosting/Atlas/SMTP, tài khoản đứng tên khách, hạn gia hạn, cách lưu biến môi trường (không ghi giá trị bí mật), backup/khôi phục thử, log, hồ sơ bàn giao, thu hồi quyền truy cập tạm thời.
+- `8.2_Bien_Ban_Nghiem_Thu.md` — **02 bản để ký**: nghiệm thu theo 15 tiêu chí DoD `0.2` mục 10 (+ xác nhận bàn giao mã nguồn/dữ liệu), đào tạo Điều 6.4, xác nhận khách tự đổi mật khẩu và tự thêm/sửa món, mốc bảo hành 30 ngày.
+- `8.2_Bien_Nhan_Thanh_Toan_Dot_Cuoi.md` — **02 bản để ký**: biên nhận đợt cuối 30% = **2.250.000đ** sau khi ký biên bản nghiệm thu (Điều 3, 6, 8, 9).
+
+Mọi thông tin chưa có thật (tên miền, ngày, nơi đặt dịch vụ, mã giao dịch) để `[điền khi bàn giao]`; chưa deploy thật lên Render nên không điền khống. Không ghi mật khẩu/khóa bí mật vào tài liệu/repo.
 
 ## Triển khai (WBS 7.2)
 
