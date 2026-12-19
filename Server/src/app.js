@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const hpp = require('hpp');
+const compression = require('compression');
 
 const env = require('./config/env');
 const routes = require('./routes');
@@ -57,6 +58,9 @@ app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 50 
 
 // Chống HTTP Parameter Pollution cho body urlencoded (query xử lý ở `query parser` phía trên)
 app.use(hpp());
+
+// Nén gzip/deflate/br cho JSON API và file tĩnh (WBS 6.4); bỏ qua ảnh và phản hồi dưới 1KB.
+app.use(compression());
 
 // File tĩnh (ảnh upload, favicon, robots.txt...)
 // Ảnh upload nằm ngoài repo (Server/public/uploads) và được phục vụ tại /uploads.

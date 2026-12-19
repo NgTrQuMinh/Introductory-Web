@@ -190,7 +190,7 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
-npm test             # test server: node:test (200 test) + Jest API (36 test), không cần Atlas
+npm test             # test server: node:test (200 test) + Jest API (39 test), không cần Atlas
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
@@ -202,7 +202,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 - `npm run test:api --workspace server` — test API bằng **Jest + Supertest** trong `Server/test-api/` (đăng nhập, CRUD nhóm/món, form liên hệ, bảo mật cơ bản + đặt lịch); dùng `mongodb-memory-server` nên không cần MongoDB Atlas, lần chạy đầu có thể cần mạng để tải binary `mongod`. Chi tiết: `docs/Backend/6.1_Test_API_Jest_Supertest.md` và `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
 - Kiểm thử giao diện WBS 6.2 — máy tính thật (Chrome/Edge) + mô phỏng mobile CDP, danh sách lỗi hiển thị và checklist kiểm tra điện thoại thật: `docs/Frontend/6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md`. Lưu ý: chưa test trên điện thoại thật trong môi trường hiện tại (ghi rõ `[giả định]` trong tài liệu).
 - Kiểm tra bảo mật cơ bản WBS 6.3 — gọi API quản trị khi chưa đăng nhập (17/17 endpoint trả 401) và spam 2 form liên hệ/đặt lịch (429 ở lượt 6, honeypot không ghi CSDL), kèm bằng chứng HTTP thật trên API dev + Atlas dev, khoá đăng nhập và redirect `/admin/*`: `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
-- Kiểm thử hiệu năng + SEO cơ bản WBS 6.4 — Lighthouse mobile 3 lượt × 6 trang trước/sau sửa (Performance 0,78→1,00 ở `/thu-vien`; LCP 3,2s→0,76–1,6s ở `/dat-lich`/`/lien-he`; Accessibility 0,96→1,00), `robots.txt` + canonical/OG/Twitter + sitemap theo `VITE_SITE_URL`, kiểm kê ảnh SVG và script `sharp` nén ảnh dùng tay: `docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md`.
+- Kiểm thử hiệu năng + SEO cơ bản WBS 6.4 — Lighthouse mobile 3 lượt × 6 trang trước/sau sửa (Performance 0,78→1,00 ở `/thu-vien`; LCP 3,2s→0,76–1,6s ở `/dat-lich`/`/lien-he`; Accessibility 0,96→1,00), `robots.txt` + canonical/OG/Twitter + sitemap theo `VITE_SITE_URL`, kiểm kê ảnh SVG và script `sharp` nén ảnh dùng tay; bổ sung middleware `compression` nén gzip/deflate/br cho JSON API + file tĩnh (3 test API): `docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md`.
 - Kiểm thử tổng thể WBS 6.5 — 152/152 check API trên API dev + Atlas dev, audit giao diện public/admin/Edge (0 lỗi sau sửa), sửa 3 nhóm lỗi UI S2/S3 (tràn ngang cài đặt trên mobile, font input file 14px, vùng chạm checkbox/link SĐT), gửi đúng 1 mail thử Ethereal, Lighthouse mobile 6/6 trang đạt ngưỡng và dọn sạch dữ liệu `[SMOKE65]`: `docs/Frontend/6.5_Kiem_Thu_Tong_The.md`.
 
 ## Cấu trúc

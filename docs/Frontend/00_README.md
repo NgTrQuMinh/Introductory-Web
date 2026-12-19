@@ -15,7 +15,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 | `4.7_Quan_ly_menu.md` | 4.7 | Admin CRUD món/nhóm món: danh sách + tìm/lọc, hộp thoại thêm/sửa, xoá mềm + hiện lại, chặn xoá nhóm còn món, 48 check CDP | ✅ v1.0 |
 | `4.8_Quan_Tri_Bo_Sung.md` | 4.8 | Bổ sung quản trị F06.2/F06.4/F06.5: tin nhắn (lọc, chi tiết, đã đọc, xoá), dashboard thật, cài đặt cơ sở (form + logo + giờ mở cửa) và `SiteProvider` áp dụng toàn web; API messages/dashboard/settings + 9 test API (GET settings chỉ trả trường khách dùng, logo `/uploads/` hoặc http(s)) | ✅ v1.0 (UI thật và luồng end-to-end đã kiểm chứng ở 6.5) |
 | `6.2_Kiem_Thu_Giao_Dien_Thiet_Bi.md` | 6.2 | Kiểm thử giao diện trên máy tính thật (Chrome/Edge) + mô phỏng mobile CDP: 182 lượt quét, danh sách lỗi hiển thị (4 lỗi sửa + 1 phòng ngừa), checklist kiểm tra điện thoại thật | ✅ v1.0 (chờ xác nhận trên điện thoại thật) |
-| `6.4_Kiem_Thu_Hieu_Nang_Seo.md` | 6.4 | Lighthouse mobile 3 lượt × 6 trang trước/sau sửa: Performance 0,78→1,00, LCP 3,2s→0,76–1,6s, Accessibility 0,96→1,00, SEO 1,00; `robots.txt`/canonical/OG/Twitter/sitemap theo `VITE_SITE_URL`; kiểm kê ảnh và script `sharp` nén ảnh dùng tay | ✅ v1.0 (giới hạn SPA/tên miền/ảnh thật ghi trong tài liệu) |
+| `6.4_Kiem_Thu_Hieu_Nang_Seo.md` | 6.4 | Lighthouse mobile 3 lượt × 6 trang trước/sau sửa: Performance 0,78→1,00, LCP 3,2s→0,76–1,6s, Accessibility 0,96→1,00, SEO 1,00; `robots.txt`/canonical/OG/Twitter/sitemap theo `VITE_SITE_URL`; kiểm kê ảnh và script `sharp` nén ảnh dùng tay; middleware `compression` (gzip/deflate/br, 3 test API) | ✅ v1.1 (giới hạn SPA/tên miền/ảnh thật ghi trong tài liệu) |
 | `6.5_Kiem_Thu_Tong_The.md` | 6.5 | Kiểm thử tổng thể 3.x–6.4 + 4.8 trên API dev/Atlas dev + production preview: 152/152 check API, audit public/admin/Edge 0 lỗi sau sửa, 3 nhóm lỗi UI S2/S3 đã sửa (tràn ngang settings mobile, font input file, vùng chạm), 1 mail thử Ethereal đúng 1 lần, Lighthouse 6/6 trang đạt ngưỡng, dọn sạch dữ liệu `[SMOKE65]`; còn 1 đề xuất S4 | ✅ v1.0 (chi tiết giới hạn ở mục 6 tài liệu) |
 
 ## Trạng thái Phase 4
@@ -34,7 +34,7 @@ Tài liệu giao diện web công khai và kiểm thử giao diện. Mỗi tệp
 
 ```
 6.2 Kiểm thử giao diện máy tính thật + mô phỏng mobile  ✅ xong phần đo được (máy tính thật Chrome/Edge + mô phỏng 320–1920px, 182 lượt sạch lỗi; còn chờ test trên điện thoại thật, xem checklist trong tài liệu)
-6.4 Lighthouse mobile + tối ưu ảnh + SEO cơ bản       ✅ xong phần đo được (6 trang đạt Performance 0,98–1,00 · Accessibility 1,00 · SEO 1,00 · LCP < 3s; ảnh hiện tại là SVG, script sharp đã kiểm chứng bằng ảnh mẫu; tên miền/ảnh thật chưa có — xem docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md)
+6.4 Lighthouse mobile + tối ưu ảnh + SEO cơ bản       ✅ xong phần đo được (6 trang đạt Performance 0,98–1,00 · Accessibility 1,00 · SEO 1,00 · LCP < 3s; ảnh hiện tại là SVG, script sharp đã kiểm chứng bằng ảnh mẫu; middleware compression nén gzip API/file tĩnh, 3 test API; tên miền/ảnh thật chưa có — xem docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md)
 6.5 Kiểm thử tổng thể các hạng mục đã triển khai     ✅ xong phần đo được (152/152 check API, audit public/admin/Edge 0 lỗi sau sửa, 3 nhóm lỗi UI S2/S3 đã sửa, 1 mail thử Ethereal, Lighthouse 6/6 trang đạt ngưỡng, dữ liệu [SMOKE65] đã dọn sạch; còn 1 đề xuất S4, nhánh 4.8 chưa merge main — xem docs/Frontend/6.5_Kiem_Thu_Tong_The.md)
 ```
 
