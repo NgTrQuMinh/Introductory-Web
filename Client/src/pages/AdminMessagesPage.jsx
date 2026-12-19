@@ -401,14 +401,14 @@ export default function AdminMessagesPage() {
                         <p className="flex flex-wrap items-center gap-3 text-sm">
                           <a
                             href={phoneHref(message.phone)}
-                            className="font-semibold text-brand-700"
+                            className="inline-flex min-h-11 items-center font-semibold text-brand-700"
                           >
                             {message.phone}
                           </a>
                           {message.email && (
                             <a
                               href={`mailto:${message.email}`}
-                              className="break-all text-brand-700"
+                              className="inline-flex min-h-11 items-center break-all text-brand-700"
                             >
                               {message.email}
                             </a>

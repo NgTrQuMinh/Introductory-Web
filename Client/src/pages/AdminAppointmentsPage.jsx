@@ -365,7 +365,7 @@ export default function AdminAppointmentsPage() {
                         </div>
                         <a
                           href={telHref(appointment.phone)}
-                          className="text-sm font-semibold text-brand-700"
+                          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700"
                         >
                           {appointment.phone}
                         </a>
