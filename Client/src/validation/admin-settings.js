@@ -5,14 +5,24 @@ import { SITE as FALLBACK_SITE } from '../config/site.js';
 /**
  * Kiểm tra form cài đặt cơ sở ở client (F06.5, WBS 4.8).
  * Quy tắc bám `Server/src/validation/settings.validation.js`: tên quán bắt buộc,
- * URL chỉ nhận http(s), giờ mở cửa đủ 7 ngày và giờ đóng sau giờ mở.
+ * URL chỉ nhận http(s), logo chỉ nhận /uploads/ hoặc http(s), giờ mở cửa đủ 7 ngày
+ * và giờ đóng sau giờ mở.
  */
 
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const HTTP_URL_RE = /^https?:\/\/[^\s]+$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHARS_RE = /^[0-9+\s().-]+$/;
-const IMAGE_PATH_RE = /^(\/(?!\/)[^\s]*|https?:\/\/[^\s]+)$/i;
+const LOGO_UPLOAD_RE = /^\/uploads\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function isAllowedLogo(value) {
+  if (!value) return true;
+  if (HTTP_URL_RE.test(value)) return true;
+  if (!value.startsWith('/uploads/') || value.includes('..') || value.includes('\\')) {
+    return false;
+  }
+  return LOGO_UPLOAD_RE.test(value);
+}
 
 export const DAY_LABELS = {
   1: 'Thứ 2',
@@ -67,8 +77,8 @@ export const settingsFormSchema = z.object({
   zalo: httpUrlField(255, 'Link Zalo'),
   mapUrl: httpUrlField(500, 'Link bản đồ'),
   logo: optionalText(500, 'Đường dẫn logo tối đa 500 ký tự.').refine(
-    (value) => !value || IMAGE_PATH_RE.test(value),
-    'Đường dẫn logo phải bắt đầu bằng / hoặc http(s)://.',
+    (value) => !value || isAllowedLogo(value),
+    'Đường dẫn logo phải bắt đầu bằng /uploads/ (không chứa ..) hoặc http(s)://.',
   ),
   socialLinks: z.object({
     facebook: httpUrlField(255, 'Link Facebook'),

@@ -3,7 +3,16 @@ const { EMAIL_RE, TIME_RE } = require('../utils/validators');
 
 const PHONE_CHARS_RE = /^[0-9+\s().-]+$/;
 const HTTP_URL_RE = /^https?:\/\/[^\s]+$/i;
-const IMAGE_PATH_RE = /^(\/(?!\/)[^\s]*|https?:\/\/[^\s]+)$/i;
+const LOGO_UPLOAD_RE = /^\/uploads\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function isAllowedLogo(value) {
+  if (!value) return true;
+  if (HTTP_URL_RE.test(value)) return true;
+  if (!value.startsWith('/uploads/') || value.includes('..') || value.includes('\\')) {
+    return false;
+  }
+  return LOGO_UPLOAD_RE.test(value);
+}
 
 const text = (max, maxMessage) =>
   z.string({ error: 'Giá trị phải là chuỗi' }).trim().max(max, maxMessage);
@@ -101,8 +110,8 @@ const settingsFields = {
     })
     .optional(),
   logo: text(500, 'Đường dẫn logo tối đa 500 ký tự')
-    .refine((value) => !value || IMAGE_PATH_RE.test(value), {
-      message: 'Đường dẫn logo phải bắt đầu bằng / hoặc http(s)://',
+    .refine((value) => !value || isAllowedLogo(value), {
+      message: 'Đường dẫn logo phải bắt đầu bằng /uploads/ (không chứa ..) hoặc http(s)://',
     })
     .optional(),
 };
