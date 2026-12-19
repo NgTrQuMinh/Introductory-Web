@@ -99,7 +99,21 @@ export function AuthProvider({ children }) {
     setState({ status: 'anonymous', user: null, error: null });
   }, []);
 
-  const value = useMemo(() => ({ ...state, login, logout, retry }), [state, login, logout, retry]);
+  /**
+   * Đổi mật khẩu quản trị (WBS 8.2): server tăng `tokenVersion` nên token cũ hết hiệu lực,
+   * đồng thời trả token mới cho phiên hiện tại — phải lưu ngay để không bị đăng xuất.
+   */
+  const changePassword = useCallback(async (payload) => {
+    const data = await api.changePassword(payload);
+    tokenStore.set(data.token);
+    setState({ status: 'authenticated', user: data.user, error: null });
+    return data.user;
+  }, []);
+
+  const value = useMemo(
+    () => ({ ...state, login, logout, retry, changePassword }),
+    [state, login, logout, retry, changePassword],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

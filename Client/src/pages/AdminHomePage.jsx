@@ -267,6 +267,27 @@ export default function AdminHomePage() {
       )}
 
       <section
+        aria-labelledby="bao-mat-tai-khoan"
+        className="mt-8 rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="bao-mat-tai-khoan" className="text-xl">
+          Bảo mật tài khoản
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Đổi mật khẩu đăng nhập quản trị. Sau khi đổi, các thiết bị khác đang đăng nhập bằng mật
+          khẩu cũ sẽ tự đăng xuất.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/admin/doi-mat-khau"
+            className="inline-flex min-h-11 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            Đổi mật khẩu quản trị
+          </Link>
+        </div>
+      </section>
+
+      <section
         aria-labelledby="quan-ly-noi-dung"
         className="mt-8 rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6"
       >

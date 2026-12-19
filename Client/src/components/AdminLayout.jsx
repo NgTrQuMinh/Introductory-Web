@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { to: '/admin/lich-hen', label: 'Lịch hẹn' },
   { to: '/admin/tin-nhan', label: 'Tin nhắn' },
   { to: '/admin/cai-dat', label: 'Cài đặt' },
+  { to: '/admin/doi-mat-khau', label: 'Đổi mật khẩu' },
 ];
 
 function navClass({ isActive }) {

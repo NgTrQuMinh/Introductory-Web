@@ -9,6 +9,7 @@ const {
   startTestDb,
   resetRateLimits,
   createAdmin,
+  getAdminToken,
 } = require('./helpers');
 
 let db;
@@ -171,5 +172,111 @@ describe('GET /api/auth/me', () => {
     expect(badToken.status).toBe(401);
     expect(badToken.body.error.code).toBe('UNAUTHORIZED');
     expect(badToken.body.error.message).toBe('Phiên đăng nhập không hợp lệ');
+  });
+});
+
+describe('PUT /api/auth/password', () => {
+  const NEW_PASSWORD = 'MatKhauMoi@2026';
+
+  function putPassword(token, body) {
+    return request(app)
+      .put('/api/auth/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+  }
+
+  it('sai mật khẩu hiện tại trả 400 gắn lỗi currentPassword và giữ mật khẩu cũ', async () => {
+    const token = await getAdminToken();
+    const res = await putPassword(token, {
+      currentPassword: 'SaiMatKhau123',
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details).toEqual([
+      { field: 'currentPassword', message: 'Mật khẩu hiện tại không đúng' },
+    ]);
+
+    const stillOld = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ADMIN.email, password: ADMIN.password });
+    expect(stillOld.status).toBe(200);
+  });
+
+  it('chặn mật khẩu mới quá ngắn hoặc trùng mật khẩu hiện tại kèm lỗi newPassword', async () => {
+    const token = await getAdminToken();
+
+    const tooShort = await putPassword(token, {
+      currentPassword: ADMIN.password,
+      newPassword: '123',
+    });
+    expect(tooShort.status).toBe(400);
+    expect(tooShort.body.error.details).toEqual([
+      { field: 'newPassword', message: 'Mật khẩu mới cần ít nhất 8 ký tự' },
+    ]);
+
+    const same = await putPassword(token, {
+      currentPassword: ADMIN.password,
+      newPassword: ADMIN.password,
+    });
+    expect(same.status).toBe(400);
+    expect(same.body.error.details).toEqual([
+      { field: 'newPassword', message: 'Mật khẩu mới phải khác mật khẩu hiện tại' },
+    ]);
+  });
+
+  it('đổi thành công trả token mới, thu hồi token cũ và đăng nhập bằng mật khẩu mới', async () => {
+    const oldToken = await getAdminToken();
+    const res = await putPassword(oldToken, {
+      currentPassword: ADMIN.password,
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
+    expect(res.body.data.token).not.toBe(oldToken);
+    expect(res.body.data.tokenExpiresIn).toBe('7d');
+    expect(res.body.data.user).toEqual({
+      id: expect.any(String),
+      email: ADMIN.email,
+      name: ADMIN.name,
+      role: 'admin',
+      lastLoginAt: expect.any(String),
+    });
+    expect(JSON.stringify(res.body).includes(ADMIN.password)).toBe(false);
+    expect(JSON.stringify(res.body).includes(NEW_PASSWORD)).toBe(false);
+
+    const newToken = res.body.data.token;
+
+    // Token cũ bị thu hồi (tokenVersion tăng), token mới vẫn dùng được.
+    const oldMe = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${oldToken}`);
+    expect(oldMe.status).toBe(401);
+    expect(oldMe.body.error.code).toBe('UNAUTHORIZED');
+
+    const newMe = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${newToken}`);
+    expect(newMe.status).toBe(200);
+    expect(newMe.body.data.email).toBe(ADMIN.email);
+
+    // Mật khẩu cũ không đăng nhập được; mật khẩu mới đăng nhập được.
+    const withOld = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ADMIN.email, password: ADMIN.password });
+    expect(withOld.status).toBe(401);
+
+    const withNew = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ADMIN.email, password: NEW_PASSWORD });
+    expect(withNew.status).toBe(200);
+    expect(withNew.body.data.token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
+
+    // CSDL lưu mật khẩu mới đã băm và tăng tokenVersion.
+    const saved = await User.findById(adminSnapshot._id).select('+passwordHash +tokenVersion');
+    expect(saved.tokenVersion).toBe(1);
+    expect(saved.passwordHash).not.toContain(NEW_PASSWORD);
+    expect(await saved.verifyPassword(NEW_PASSWORD)).toBe(true);
+    expect(await saved.verifyPassword(ADMIN.password)).toBe(false);
   });
 });
