@@ -3,7 +3,7 @@
 Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose) + winston**.
 Dự án mẫu cho quán cà phê — 6 trang công khai + 1 khu quản trị.
 
-> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`).
+> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`), triển khai (`docs/Triển khai/`).
 
 ## Yêu cầu
 
@@ -29,7 +29,7 @@ Copy-Item Client/.env.example Client/.env
 cp Client/.env.example Client/.env
 ```
 
-Mặc định `Client/.env` để `VITE_API_URL=/api` — Vite proxy sang API cổng 5000 nên dev không vướng CORS. Khi build production, đặt URL API thật (ví dụ `https://api.nhago.vn/api`).
+Mặc định `Client/.env` để `VITE_API_URL=/api` — Vite proxy sang API cổng 5000 nên dev không vướng CORS. Khi triển khai phương án A (1 service — xem mục Triển khai), giữ `/api` vì Express phục vụ cả web lẫn API cùng origin; chỉ đổi thành URL API thật (ví dụ `https://api.nhago.vn/api`) khi tách API khác origin.
 
 `VITE_SITE_URL` (mặc định để trống) là URL công khai của website, dùng cho canonical, `og:url` và sinh `sitemap.xml` lúc build. Chỉ điền khi đã chốt tên miền chính thức (ví dụ `VITE_SITE_URL=https://caphenhago.vn` trong `.env.example` chỉ là ví dụ); để trống thì web không gắn canonical/sitemap giả. Khi có `VITE_SITE_URL`, `npm run build` tự sinh `sitemap.xml` và chèn dòng `Sitemap:` vào `robots.txt`.
 
@@ -185,12 +185,27 @@ Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật kh
 - `--password` chỉ nên dùng khi thử nhanh — mật khẩu sẽ nằm trong lịch sử shell.
 - Xem đầy đủ: `npm run create-admin -- --help` hoặc `docs/Backend/3.6_Script_Admin.md`.
 
+## Triển khai (WBS 7.2)
+
+Phương án chọn: **A — 1 service trên Render (Web Service Node + Persistent Disk)**. Express phục vụ thêm bản build React `Client/dist` khi `NODE_ENV=production`:
+
+```bash
+npm run build   # tạo Client/dist (Vite; đặt VITE_API_URL, VITE_SITE_URL trước khi build)
+npm start       # NODE_ENV=production: API + web + SPA fallback trên cùng cổng PORT
+```
+
+- Đường dẫn web (không đuôi, trừ `/api` và `/uploads`) trả `index.html` với `Cache-Control: no-cache`; file trong `/assets/` có hash của Vite cache `public, max-age=31536000, immutable`; file không hash (`robots.txt`, ảnh `images/...`) `no-cache`. Ở dev/test Vite vẫn phục vụ giao diện như trước.
+- `render.yaml` khai báo Blueprint: `buildCommand: npm ci && npm run build`, `startCommand: npm start`, health check `/api/health/ready`, `TRUST_PROXY=1`, `UPLOAD_DIR=/var/data/uploads`, Persistent Disk `nha-go-uploads` mount `/var/data` (1GB). Các bí mật (`MONGODB_URI`, `JWT_SECRET`, `CONTACT_IP_SALT`, `SMTP_*`, `MAIL_TO`, `CORS_ORIGIN`, `VITE_SITE_URL`) điền trên Render Dashboard (`sync: false`), **không commit**.
+- **`/uploads` và ổ đĩa tạm:** mặc định ổ đĩa của Render là tạm, ảnh upload mất sau deploy/restart/spin-down (MongoDB chỉ lưu URL `/uploads/...`). Cách xử lý: gắn Persistent Disk tại `/var/data`, đặt `UPLOAD_DIR=/var/data/uploads` (đường dẫn tuyệt đối được giữ nguyên), chỉ chạy **1 instance**, sao lưu định kỳ thư mục upload. Chưa có disk (free tier) thì phải chấp nhận mất ảnh hoặc chuyển sang lưu trữ ngoài (S3/R2/Cloudinary — cần sửa code upload, ngoài phạm vi 7.2).
+- **`TRUST_PROXY`:** đặt `1` khi sau 1 proxy (Render); **không đặt `true`** (client giả mạo `X-Forwarded-For` để lách rate limit/băm IP); để trống khi chạy trực tiếp; nếu thêm Cloudflare trước Render thì tăng đúng số hop (ví dụ `2`).
+- Chi tiết biến môi trường, quy trình Render, checklist sau deploy, giới hạn và kết quả kiểm chứng local: `docs/Triển khai/7.2_Cau_Hinh_Moi_Truong_Build_Deploy.md` (`[giới hạn]` chưa deploy thật vì chưa có tài khoản Render/domain/SMTP thật).
+
 ## Kiểm tra chất lượng
 
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
-npm test             # test server: node:test (200 test) + Jest API (39 test), không cần Atlas
+npm test             # test server: node:test (200 test) + Jest API (49 test), không cần Atlas
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
@@ -204,6 +219,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 - Kiểm tra bảo mật cơ bản WBS 6.3 — gọi API quản trị khi chưa đăng nhập (17/17 endpoint trả 401) và spam 2 form liên hệ/đặt lịch (429 ở lượt 6, honeypot không ghi CSDL), kèm bằng chứng HTTP thật trên API dev + Atlas dev, khoá đăng nhập và redirect `/admin/*`: `docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md`.
 - Kiểm thử hiệu năng + SEO cơ bản WBS 6.4 — Lighthouse mobile 3 lượt × 6 trang trước/sau sửa (Performance 0,78→1,00 ở `/thu-vien`; LCP 3,2s→0,76–1,6s ở `/dat-lich`/`/lien-he`; Accessibility 0,96→1,00), `robots.txt` + canonical/OG/Twitter + sitemap theo `VITE_SITE_URL`, kiểm kê ảnh SVG và script `sharp` nén ảnh dùng tay; bổ sung middleware `compression` nén gzip/deflate/br cho JSON API + file tĩnh (3 test API): `docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md`.
 - Kiểm thử tổng thể WBS 6.5 — 152/152 check API trên API dev + Atlas dev, audit giao diện public/admin/Edge (0 lỗi sau sửa), sửa 3 nhóm lỗi UI S2/S3 (tràn ngang cài đặt trên mobile, font input file 14px, vùng chạm checkbox/link SĐT), gửi đúng 1 mail thử Ethereal, Lighthouse mobile 6/6 trang đạt ngưỡng và dọn sạch dữ liệu `[SMOKE65]`: `docs/Frontend/6.5_Kiem_Thu_Tong_The.md`.
+- Triển khai WBS 7.2 — Express phục vụ `Client/dist` + SPA fallback ở production (asset hash `immutable`, `index.html`/file khác `no-cache`), `render.yaml` (Web Service + Persistent Disk `/var/data`, `UPLOAD_DIR=/var/data/uploads`, `TRUST_PROXY=1`), 10 test API (`production-static.spec.js`, tổng 49 test API / 249 test); kiểm chứng local chạy `NODE_ENV=production` thật trên cổng 5080; `[giới hạn]` chưa deploy thật lên Render do chưa có tài khoản/domain/SMTP: `docs/Triển khai/7.2_Cau_Hinh_Moi_Truong_Build_Deploy.md`.
 
 ## Cấu trúc
 
@@ -250,7 +266,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── controller/     # health, auth, item, category, contact, upload, gallery,
 │       │                   # appointment, message, dashboard, settings
 │       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId,
-│       │                   # requestLogger, upload
+│       │                   # requestLogger, upload, clientStatic (serve Client/dist + SPA fallback)
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
 │       ├── routes/         # health, auth, item, category, contact, upload, gallery,
 │       │                   # appointment, message, dashboard, settings
@@ -264,9 +280,10 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── scripts/                # optimize-images.mjs (nén ảnh WebP dùng tay bằng sharp, WBS 6.4)
-├── docs/                   # hồ sơ dự án theo từng phase WBS
+├── docs/                   # hồ sơ dự án theo từng phase WBS (+ docs/Triển khai/ cho 7.2)
 ├── eslint.config.mjs
 ├── .prettierrc.json
+├── render.yaml             # Render Blueprint: 1 Web Service Node + Persistent Disk (WBS 7.2)
 └── package.json            # workspaces + script chung
 ```
 

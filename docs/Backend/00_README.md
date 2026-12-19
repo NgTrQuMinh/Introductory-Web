@@ -19,8 +19,9 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `5.5_Dat_Lich_Hen.md` | 5.5 | Đặt lịch hẹn: `POST/GET /api/appointments`, `PATCH /api/appointments/:id/status`, chặn trùng giờ 409, honeypot + rate limit, `/dat-lich` + `/admin/lich-hen` + 18 test, 25 check CDP | ✅ v1.0 |
 | `5.6_Log_Loi_Winston.md` | 5.6 | Ghi log lỗi bằng winston: console + `logs/combined.log` + `logs/error.log` (JSON, xoay vòng), requestLogger thay morgan, `X-Request-Id` khớp log + 8 test, 33 check chạy thật | ✅ v1.0 |
 | `6.1_Test_API_Jest_Supertest.md` | 6.1 | Test API bằng Jest + Supertest trên MongoDB trong bộ nhớ: đăng nhập + `/me`, CRUD nhóm/món, form liên hệ + honeypot/mail spy/rate limit + 18 test (tổng 218 test) | ✅ v1.0 |
-| `4.8_Quan_Tri_Bo_Sung.md` (ở `docs/Frontend/`) | 4.8 | Bổ sung backend cho F06.4/F06.2/F06.5: `/api/messages` (list/detail/read/delete), `/api/dashboard`, `/api/settings` (GET công khai chỉ trả trường khách dùng + PUT admin, zod đầy đủ) + 9 test API mới (tổng 39 test API sau bổ sung 6.4) | ✅ v1.0 |
+| `4.8_Quan_Tri_Bo_Sung.md` (ở `docs/Frontend/`) | 4.8 | Bổ sung backend cho F06.4/F06.2/F06.5: `/api/messages` (list/detail/read/delete), `/api/dashboard`, `/api/settings` (GET công khai chỉ trả trường khách dùng + PUT admin, zod đầy đủ) + 9 test API mới (tổng 49 test API sau bổ sung 6.4/7.2) | ✅ v1.0 |
 | `6.3_Kiem_Tra_Bao_Mat_Co_Ban.md` | 6.3 | Kiểm tra bảo mật cơ bản bằng HTTP thật trên API dev + Atlas dev: 17/17 endpoint admin không token trả 401, token rác/hết hạn 401, spam liên hệ/đặt lịch 429 ở lượt 6, honeypot không ghi CSDL, khoá đăng nhập, redirect `/admin/*`; bổ sung 9 test API (tổng 227 test) | ✅ v1.0 |
+| `7.2_Cau_Hinh_Moi_Truong_Build_Deploy.md` (ở `docs/Triển khai/`) | 7.2 | Cấu hình production (phương án A — 1 service trên Render): Express phục vụ `Client/dist` + SPA fallback (asset có hash cache 1 năm, `index.html`/file khác `no-cache`), `render.yaml` + Persistent Disk `/var/data` (`UPLOAD_DIR=/var/data/uploads`, `TRUST_PROXY=1`), tài liệu xử lý `/uploads` mất khi deploy trên ổ tạm + 10 test API (tổng 49 test API, 249 test) | ✅ v1.0 (chưa deploy thật lên Render — xem giới hạn trong tài liệu) |
 
 ## Trạng thái Phase 3
 
@@ -54,6 +55,12 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 6.3 Kiểm tra bảo mật cơ bản (API + spam form)  ✅ xong (17/17 endpoint admin không token trả 401, token rác/hết hạn 401; 5 lượt form liên hệ/đặt lịch 201 rồi lượt 6 trả 429; honeypot không ghi CSDL; khoá đăng nhập sau 5 lần sai; `/admin/*` chuyển về `/admin/login`; +9 test API, tổng 227 test — xem docs/Backend/6.3_Kiem_Tra_Bao_Mat_Co_Ban.md)
 6.4 Lighthouse mobile + tối ưu ảnh + SEO cơ bản  ✅ xong phần đo được (Lighthouse mobile 3 lượt × 6 trang đạt ngưỡng sau sửa; robots.txt/canonical/OG theo VITE_SITE_URL; cảnh báo contrast; script sharp nén ảnh; middleware compression nén gzip/deflate/br + 3 test API — xem docs/Frontend/6.4_Kiem_Thu_Hieu_Nang_Seo.md)
 6.5 Kiểm thử tổng thể các hạng mục đã triển khai   ✅ xong phần đo được (152/152 check API dev + Atlas dev; audit public/admin/Edge 0 lỗi sau sửa; sửa 3 nhóm lỗi UI S2/S3; 1 mail thử Ethereal; Lighthouse 6/6 trang đạt ngưỡng; dọn sạch dữ liệu [SMOKE65]; còn 1 đề xuất S4 — xem docs/Frontend/6.5_Kiem_Thu_Tong_The.md)
+```
+
+## Phase 7 — triển khai
+
+```
+7.2 Cấu hình biến môi trường, build và deploy   ✅ xong phần code/cấu hình (phương án A — 1 service Render Web Service + Persistent Disk: Express phục vụ Client/dist + SPA fallback, asset hash immutable/no-cache, render.yaml, TRUST_PROXY=1, UPLOAD_DIR=/var/data/uploads + 10 test API — xem docs/Triển khai/7.2_Cau_Hinh_Moi_Truong_Build_Deploy.md; [giới hạn] chưa deploy thật vì chưa có tài khoản Render/domain/SMTP/Atlas production)
 ```
 
 ## Quy ước

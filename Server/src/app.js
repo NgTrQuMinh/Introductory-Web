@@ -6,6 +6,7 @@ const hpp = require('hpp');
 const compression = require('compression');
 
 const env = require('./config/env');
+const { logger } = require('./config/logger');
 const routes = require('./routes');
 const requestId = require('./middleware/requestId');
 const requestLogger = require('./middleware/requestLogger');
@@ -13,6 +14,7 @@ const { parseQuery } = require('./middleware/querySanitizer');
 const { apiLimiter } = require('./middleware/rateLimit');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const { mountClientStatic } = require('./middleware/clientStatic');
 
 const app = express();
 
@@ -74,6 +76,12 @@ app.use(
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/api', apiLimiter, routes);
+
+// Production (WBS 7.2): Express phục vụ bản build React (Client/dist) + SPA fallback.
+// Ở dev/test giữ nguyên: Vite (5173) phục vụ giao diện và proxy /api, /uploads sang Express.
+if (env.nodeEnv === 'production') {
+  mountClientStatic(app, { distDir: env.clientDistDir, logger });
+}
 
 app.use(notFound);
 app.use(errorHandler);

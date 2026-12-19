@@ -1,0 +1,59 @@
+# Render Blueprint — 1 Web Service (Node) phục vụ API + web build (WBS 7.2).
+# Tài liệu: docs/Triển khai/7.2_Cau_Hinh_Moi_Truong_Build_Deploy.md
+# Các biến sync: false được điền trên Render Dashboard, KHÔNG commit giá trị thật vào repo.
+services:
+  - type: web
+    name: nha-go-website
+    runtime: node
+    plan: starter # cần gói trả phí để gắn Persistent Disk bên dưới
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render đứng trước service 1 hop proxy (HTTPS). KHÔNG đặt "true".
+      - key: TRUST_PROXY
+        value: '1'
+      # Thư mục upload nằm trên Persistent Disk, tồn tại qua các lần deploy/restart.
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: UPLOAD_MAX_BYTES
+        value: '2097152'
+      # --- Bí mật & cấu hình môi trường: điền trên Dashboard ---
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CONTACT_IP_SALT
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        sync: false
+      # --- Biến build-time của Vite: phải có trước khi chạy buildCommand ---
+      - key: VITE_API_URL
+        value: /api
+      - key: VITE_APP_NAME
+        value: Cà phê Nhà Gỗ
+      # Để trống nếu chưa chốt tên miền (không sinh canonical/sitemap giả).
+      - key: VITE_SITE_URL
+        sync: false
+    disk:
+      name: nha-go-uploads
+      mountPath: /var/data
+      sizeGB: 1
