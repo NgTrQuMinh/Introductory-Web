@@ -24,8 +24,33 @@ Các nền tảng website có sẵn thường thu phí theo tháng, giới hạn
 - Đang trong giai đoạn **bàn giao và bảo hành 30 ngày** kể từ ngày ký nghiệm thu (Điều 8 hợp đồng `0.3`).
 - Chưa phát hành bản production chính thức; xem [Giới hạn đã biết](#giới-hạn-đã-biết).
 
+## Ảnh chụp màn hình
+
+Ảnh chụp từ bản build production chạy local với dữ liệu mẫu, viewport desktop 1440×900 và mobile 390×844; chỉ chụp nội dung trang qua CDP, không có thanh địa chỉ và không chứa thông tin khách hàng thật.
+
+### Trang công khai
+
+| Trang chủ (desktop)                                          | Trang chủ (mobile)                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------- |
+| ![Trang chủ — desktop](docs/Hinh_Anh/trang-chu-desktop.webp) | ![Trang chủ — mobile](docs/Hinh_Anh/trang-chu-mobile.webp) |
+
+| Menu                                               | Thư viện ảnh                                                   |
+| -------------------------------------------------- | -------------------------------------------------------------- |
+| ![Menu — desktop](docs/Hinh_Anh/menu-desktop.webp) | ![Thư viện ảnh — desktop](docs/Hinh_Anh/thu-vien-desktop.webp) |
+
+![Đặt lịch hẹn — desktop](docs/Hinh_Anh/dat-lich-desktop.webp)
+
+### Khu quản trị
+
+| Đăng nhập                                                                   | Tổng quan                                                                   |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![Đăng nhập quản trị — desktop](docs/Hinh_Anh/admin-dang-nhap-desktop.webp) | ![Tổng quan quản trị — desktop](docs/Hinh_Anh/admin-tong-quan-desktop.webp) |
+
+![Quản lý món — desktop](docs/Hinh_Anh/admin-mon-desktop.webp)
+
 ## Mục lục
 
+- [Ảnh chụp màn hình](#ảnh-chụp-màn-hình)
 - [1. Tính năng](#1-tính-năng)
 - [2. Kiến trúc và công nghệ](#2-kiến-trúc-và-công-nghệ)
 - [3. Bắt đầu nhanh](#3-bắt-đầu-nhanh)
@@ -96,7 +121,7 @@ Các nền tảng website có sẵn thường thu phí theo tháng, giới hạn
 - Chưa có luồng **quên mật khẩu tự động**; quên mật khẩu phải liên hệ người làm web hoặc tạo lại admin.
 - Ảnh upload lưu trên đĩa; nếu không gắn Persistent Disk, ảnh mất sau deploy/restart/spin-down.
 - Danh sách món tải tối đa 100 món/lần; chưa sửa slug trên UI; ô ảnh trong form món nhập đường dẫn, chưa có nút chọn tệp.
-- Chưa có Docker, GitHub Actions/CI, báo cáo coverage và ảnh chụp màn hình trong repo.
+- Chưa có Docker, GitHub Actions/CI và báo cáo coverage.
 - Chưa kiểm thử trên điện thoại thật trong môi trường hiện tại (đã kiểm thử bằng mô phỏng CDP — WBS 6.2).
 - Bộ đếm rate limit và khoá đăng nhập lưu trong RAM; khởi động lại server sẽ đặt lại.
 - Chỉ có một vai trò `admin`, không phân quyền nhiều cấp.
